@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <!-- บรรทัดล่างนี้ห้ามลบ ถ้าลบแล้วเปิดบนมือถือ ตัวหนังสือจะเล็กจิ๋ว -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- ▼▼ เปลี่ยนเป็นชื่อของตัวเอง ▼▼ -->
+  <title>รายงานการฝึกงาน — วรธวัช ธนูศร</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       ส่วนที่ 1 — ตัวแปรสี
+       เปลี่ยนแค่ 4 บรรทัดนี้ สีทั้งเว็บก็เปลี่ยนตาม ลองเล่นดู
+       ============================================================ */
+    :root {
+      --สีหลัก: #8064a2;
+      --สีรอง: #e89ab5;
+      --สีพื้น: #f2eafa;
+      --สีตัวอักษร: #352b3d;
+    }
+    /* ============================================================
+       ส่วนที่ 2 — ตั้งค่าพื้นฐาน
+       ============================================================ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: linear-gradient(180deg, #eee4f7 0%, #f7effa 50%, #e9dcf2 100%);
+      color: var(--สีตัวอักษร);
+      line-height: 1.7;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    /* ============================================================
+       ส่วนที่ 3 — หัวเว็บ
+       ============================================================ */
+    header {
+      background: linear-gradient(135deg, #725494 0%, #8b6bab 55%, #aa8bc4 100%);
+      color: #fff;
+      padding: 55px 0 45px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 5px 18px rgba(90,60,120,0.18);
+    }
+    header::before {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      background: rgba(255,255,255,0.10);
+      border-radius: 50%;
+      top: -170px;
+      left: -100px;
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      width: 330px;
+      height: 330px;
+      background: rgba(255,255,255,0.10);
+      border-radius: 50%;
+      bottom: -240px;
+      right: -120px;
+    }
+    header .container {
+      position: relative;
+      z-index: 1;
+    }
+    header img {
+      width: 150px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 5px solid #fff;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 25px rgba(60,40,80,0.25);
+      background: #fff;
+    }
+    header h1 {
+      font-size: 2rem;
+      margin-bottom: 6px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+    header p {
+      opacity: 0.95;
+      font-size: 1.05rem;
+      margin: 3px 0;
+      font-weight: 400;
+    }
+    /* ============================================================
+       ส่วนที่ 4 — เนื้อหาแต่ละส่วน
+       ============================================================ */
+    section {
+      background: #fff0f5;
+      border-radius: 14px;
+      padding: 30px;
+      margin: 25px 0;
+      box-shadow: 0 4px 15px rgba(120,80,140,0.10);
+      border: 1px solid #efd5e1;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    section:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(128,100,162,0.16);
+    }
+    section h2 {
+      color: var(--สีหลัก);
+      border-left: 5px solid var(--สีรอง);
+      padding: 7px 0 7px 12px;
+      margin-bottom: 18px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      background: linear-gradient(90deg, #f9dfe9, transparent);
+      border-radius: 0 8px 8px 0;
+    }
+    section p {
+      color: #4b414f;
+      font-size: 1rem;
+      font-weight: 400;
+    }
+    /* ตารางข้อมูลการฝึกงาน */
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid #e7cbd8;
+      border-radius: 10px;
+    }
+    th, td {
+      padding: 14px 13px;
+      text-align: left;
+      border-bottom: 1px solid #ead9e1;
+      vertical-align: top;
+    }
+    tr:last-child th, tr:last-child td {
+      border-bottom: none;
+    }
+    th {
+      width: 35%;
+      color: #66566b;
+      font-weight: 600;
+      background: #f8e4ec;
+    }
+    td {
+      color: #443b47;
+      background: #fff7fa;
+      font-weight: 400;
+    }
+    tr:hover th, tr:hover td {
+      background: #fceaf1;
+    }
+    /* ============================================================
+       ส่วนที่ 5 — แกลเลอรีรูป
+       grid คือการจัดเป็นตาราง auto-fit ทำให้ยืดหดตามขนาดจอเอง
+       ============================================================ */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .gallery figure {
+      background: #f7e9f0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #e5ccd9;
+      box-shadow: 0 3px 9px rgba(100,70,120,0.08);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .gallery figure:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 18px rgba(100,70,120,0.15);
+    }
+    .gallery img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s;
+    }
+    .gallery figure:hover img {
+      transform: scale(1.04);
+    }
+    .gallery figcaption {
+      padding: 12px;
+      font-size: 0.9rem;
+      font-weight: 400;
+      background: #fff0f5;
+      color: #4b414f;
+      border-top: 1px solid #efd9e3;
+    }
+    /* ============================================================
+       ส่วนที่ 6 — ท้ายเว็บ
+       ============================================================ */
+    footer {
+      background: linear-gradient(135deg, #493c52, #665273);
+      color: #fff;
+      text-align: center;
+      padding: 30px 20px;
+      margin-top: 40px;
+      box-shadow: 0 -3px 12px rgba(80,50,100,0.10);
+    }
+    footer p {
+      margin: 3px 0;
+      opacity: 0.92;
+      font-weight: 400;
+    }
+    /* ============================================================
+       ส่วนที่ 7 — Responsive
+       โค้ดในนี้จะทำงานเฉพาะตอนหน้าจอแคบกว่า 600px (มือถือ)
+       ห้ามลบส่วนนี้ เป็นเกณฑ์ให้คะแนน 3 คะแนน
+       ============================================================ */
+    @media (max-width: 600px) {
+      header {
+        padding: 40px 0 30px;
+      }
+      header h1 {
+        font-size: 1.4rem;
+      }
+      header img {
+        width: 110px;
+        height: 110px;
+      }
+      header p {
+        font-size: 0.95rem;
+      }
+      section {
+        padding: 20px;
+        margin: 18px 0;
+      }
+      th, td {
+        display: block;
+        width: 100%;
+      }
+      th {
+        padding-bottom: 0;
+        border: none;
+      }
+      td {
+        padding-top: 3px;
+      }
+      .gallery {
+        grid-template-columns: 1fr;
+      }
+      .gallery img {
+        height: 210px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ============================================================
+       หัวเว็บ — เปลี่ยนรูป ชื่อ และคำโปรยเป็นของตัวเอง
+       รูปโปรไฟล์: ก๊อป URL มาจากหน้า "ส่งงานเว็บ" ในระบบ
+       ============================================================ -->
+  <header>
+    <div class="container">
+      <img src="https://internwork.rf.gd/uploads/students/20260906_86d1a6d89d90.png" alt="รูปของวรธวัช ธนูศร">
+      <h1>วรธวัช ธนูศร</h1>
+      <p>รหัส 67219010024</p>
+      <p>รายงานผลการออกฝึกประสบการณ์วิชาชีพ</p>
+    </div>
+  </header>
+  <main class="container">
+    <!-- ข้อมูลการฝึกงาน -->
+    <section>
+      <h2>ข้อมูลการฝึกงาน</h2>
+      <table>
+        <tr>
+          <th>สถานประกอบการ</th>
+          <td>สถานพินิจและคุ้มครองเด็กและเยาวชนจังหวัดนครนายก</td>
+        </tr>
+        <tr>
+          <th>ตำแหน่ง</th>
+          <td>ส่วนอำนวยการเเละจัดการ</td>
+        </tr>
+        <tr>
+          <th>ระยะเวลา</th>
+          <td>18 พฤษภาคม – 18 กันยายน 2569</td>
+        </tr>
+        <tr>
+          <th>ครูนิเทศ</th>
+          <td>อ.ศิริกัลยา คำนนท์</td>
+        </tr>
+      </table>
+    </section>
+    <!-- ลักษณะงาน -->
+    <section>
+      <h2>ลักษณะงานที่ได้รับมอบหมาย</h2>
+      <p>1. งานเดินแฟ้ม เซ็นเอกสาร ปริ้นเอกสาร และสแกนเอกสาร ในส่วนอำนวยการ (ทำทุกวัน)<br>2. จัดเตรียมห้องประชุมกับออกไปจัดงานนอกสถานที่กับพี่เลี้ยงกับคนอื่นๆ<br>3. ดูปัญหาคอมกับเครื่องปริ้นที่สำนักงาน</p>
+    </section>
+    <!-- สิ่งที่ได้เรียนรู้ -->
+    <section>
+      <h2>สิ่งที่ได้เรียนรู้</h2>
+      <p>ได้เรียนรู้การทำงานของเจ้าหน้าที่พินิจ รู้จักความรับผิดชอบในการทำงานเเละการเข้าสังคมของคนทำงาน</p>
+    </section>
+    <!-- ปัญหาและการแก้ไข -->
+    <section>
+      <h2>ปัญหา อุปสรรค และแนวทางแก้ไข</h2>
+      <p>ปัญหาเรื่องการเข้าสังคมกับช่วงเเรกๆทำงานไม่ค่อยได้ เเต่เเก้ด้วยการลองเข้าสังคมกับการทำงานไปเลื่อยๆจนพอทำได้เเละได้รับคำเเนะนำจากพี่เลื้ยง</p>
+    </section>
+    <!-- ============================================================
+         แกลเลอรี — ต้องมี 5 รูป
+         ก๊อป URL รูปมาจากหน้า "ส่งงานเว็บ" ในระบบ (มีปุ่มก๊อปให้)
+         แล้วแก้ figcaption เป็นคำบรรยายของรูปนั้น
+         ============================================================ -->
+    <section>
+      <h2>ภาพบรรยากาศการฝึกงาน</h2>
+      <div class="gallery">
+        <figure>
+          <img src="https://internwork.rf.gd/uploads/gallery/20260818_ecb2c2ae6c53.jpg" alt="ป้ายหน้าสถานประกอบการ">
+          <figcaption>หน้าสถานพินิจ</figcaption>
+        </figure>
+        <figure>
+          <img src="https://internwork.rf.gd/uploads/gallery/20260818_1445c6f747c5.jpg" alt="ขณะปฏิบัติงาน">
+          <figcaption>ปริ้นก็อปปี้ใบลงเวลาเข้างานของเจ้าหน้าที่</figcaption>
+        </figure>
+        <figure>
+          <img src="https://internwork.rf.gd/uploads/gallery/20260818_90d5ed88deda.jpg" alt="ขณะปฏิบัติงาน">
+          <figcaption>ช่วยเดินสายแลนกับพี่จากห้องส่วนคดีไปถึงห้องอำนวยการ</figcaption>
+        </figure>
+        <figure>
+          <img src="https://internwork.rf.gd/uploads/gallery/20260818_f2010d176d2b.jpg" alt="ทำงานร่วมกับทีม">
+          <figcaption>ช่วยพี่เลี้ยงต่อ Router อินเตอร์เน็ต</figcaption>
+        </figure>
+        <figure>
+          <img src="https://internwork.rf.gd/uploads/gallery/20260818_3aeab93fd9a2.jpg" alt="ผลงานที่ทำสำเร็จ">
+          <figcaption>จัดเตรียมห้องประชุมเชื่อมโน้ตบุ๊กขึ้นจอทีวี</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>วรธวัช ธนูศร · รหัส 67219010024 · สาขาวิชาเทคโนโลยีสารสนเทศ</p>
+  </footer>
+</body>
+</html>
