@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบบริหารจัดการครุภัณฑ์งานพัสดุ วิทยาลัยเทคนิคนครนายก</title>
+<meta name="claude:search" content="เว็บแอประบบบริหารจัดการครุภัณฑ์งานพัสดุของวิทยาลัยเทคนิคนครนายก โครงงานนักศึกษาแผนกเทคโนโลยีสารสนเทศ มีหน้าเข้าสู่ระบบ 4 บทบาท (ผู้ดูแลระบบ เจ้าหน้าที่พัสดุ อาจารย์ เจ้าหน้าที่ห้องสมุด) ทะเบียนครุภัณฑ์ เบิก-ยืม แจ้งซ่อม ตรวจนับ จำหน่าย รายงาน และข้อมูลฝ่ายงาน หัวหน้าแผนก ใช้ธีมน้ำเงินเขียวสไตล์พิมพ์เขียว ภาษาไทย">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>try{tailwind.config={corePlugins:{preflight:false}}}catch(e){}</script>
+<style>
+/* Layout: ซ้าย sidebar สีน้ำเงินเขียวเข้ม + เนื้อหาโทนเทาฟ้า; ธีมพิมพ์เขียว (blueprint) ของวิทยาลัยเทคนิค */
+:root{--bg:#eef2f4;--surface:#fff;--surface-2:#f5f8f9;--line:#d8e1e6;--ink:#14222c;--ink-2:#566873;--brand:#0e4a5f;--brand-ink:#fff;--accent:#f0b429;--accent-ink:#2a1d00;--side:#0b2833;--side-ink:#c9dde6;--good:#1b7449;--good-bg:#e0f3e8;--info:#1c5da6;--info-bg:#e0ecf9;--warn:#8f5a00;--warn-bg:#fcefcf;--bad:#b0302a;--bad-bg:#fbe3e0;--shadow:0 1px 2px rgba(10,30,40,.06),0 4px 16px rgba(10,30,40,.06);--f-body:'Sarabun','Noto Sans Thai',system-ui,sans-serif;--f-head:'Prompt','Sarabun',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d171d;--surface:#14222b;--surface-2:#1a2b36;--line:#26404e;--ink:#e6eef2;--ink-2:#8fa5b2;--brand:#3aa6c2;--brand-ink:#04222b;--side:#09141a;--side-ink:#b4c9d3;--good:#6fd39b;--good-bg:#14352a;--info:#7db4f0;--info-bg:#16304d;--warn:#f0bf5c;--warn-bg:#3b2d0d;--bad:#f08a80;--bad-bg:#3d1a17;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d171d;--surface:#14222b;--surface-2:#1a2b36;--line:#26404e;--ink:#e6eef2;--ink-2:#8fa5b2;--brand:#3aa6c2;--brand-ink:#04222b;--side:#09141a;--side-ink:#b4c9d3;--good:#6fd39b;--good-bg:#14352a;--info:#7db4f0;--info-bg:#16304d;--warn:#f0bf5c;--warn-bg:#3b2d0d;--bad:#f08a80;--bad-bg:#3d1a17;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{font-family:var(--f-head);font-weight:600;line-height:1.35;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--brand)}
+table{border-collapse:collapse;width:100%}
+.muted{color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+.ic{flex:none;vertical-align:middle}
+.app{display:flex;min-height:100vh}
+.sidebar{width:272px;flex:none;background:var(--side);color:var(--side-ink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 14px;overflow-y:auto;z-index:40}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 6px 14px}
+.logo{width:42px;height:42px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-head);font-weight:700;font-size:17px;flex:none}
+.b1{font-family:var(--f-head);font-weight:600;color:#fff;line-height:1.2}
+.b2{font-size:12.5px;opacity:.8}
+.role-tag{margin:0 6px 12px;padding:6px 10px;border:1px dashed rgba(255,255,255,.25);border-radius:8px;font-size:12.5px;color:var(--accent)}
+.nav-i{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--side-ink);text-decoration:none;font-weight:500;margin-bottom:2px}
+.nav-i:hover{background:rgba(255,255,255,.07)}
+.nav-i.on{background:rgba(255,255,255,.12);color:#fff}
+.nav-i.on .ic{color:var(--accent)}
+.side-foot{margin-top:auto;padding:14px 6px 0;font-size:12.5px;border-top:1px solid rgba(255,255,255,.12)}
+.side-foot b{color:#fff;font-weight:600}
+.scrim{display:none}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px clamp(16px,3vw,32px)}
+.topbar .t-brand{font-family:var(--f-head);font-weight:600;display:none}
+.chip-user{margin-left:auto;display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;flex:none}
+.u-name{font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.u-role{font-size:12.5px;color:var(--ink-2)}
+.main{width:100%;max-width:1360px;margin:0 auto;padding:22px clamp(16px,3vw,32px) 36px}
+.foot{padding:14px clamp(16px,3vw,32px);color:var(--ink-2);font-size:13px;border-top:1px solid var(--line)}
+.ph{display:flex;gap:14px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.ph h2{font-size:23px}
+.ph-a{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.card h3{font-size:16px;margin-bottom:12px}
+.stat{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.stat-i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.stat-v{font-family:var(--f-head);font-size:24px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat-l{color:var(--ink-2);font-size:13.5px}
+.stat-s{color:var(--ink-2);font-size:12.5px}
+.tone-good{background:var(--good-bg);color:var(--good)}.tone-info{background:var(--info-bg);color:var(--info)}.tone-warn{background:var(--warn-bg);color:var(--warn)}.tone-bad{background:var(--bad-bg);color:var(--bad)}.tone-brand{background:var(--surface-2);color:var(--brand)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.mute{background:var(--surface-2);color:var(--ink-2)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.tw table{min-width:720px}
+th{text-align:left;font-size:12.5px;letter-spacing:.02em;color:var(--ink-2);background:var(--surface-2);padding:10px 12px;font-weight:600;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:hover{background:var(--surface-2)}
+td.r,th.r{text-align:right}
+.sub{font-size:12.5px;color:var(--ink-2)}
+.empty{text-align:center;padding:34px 12px;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:9px;font-weight:600;line-height:1.3}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.dng{color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.icon-btn{border:0;background:transparent;padding:6px;border-radius:8px;display:inline-grid;place-items:center;color:var(--ink-2)}
+.icon-btn:hover{background:var(--surface-2);color:var(--ink)}
+.link-btn{border:0;background:none;color:var(--brand);padding:2px 0;font-weight:600;text-align:left}
+.acts{display:flex;gap:4px;flex-wrap:wrap}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filters input,.filters select{min-width:0;flex:1 1 170px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--surface);padding:5px 14px;border-radius:999px;font-weight:600;font-size:13.5px;color:var(--ink-2)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 12px;min-width:0}
+input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--brand)}
+input:focus,select:focus,textarea:focus,.btn:focus-visible,.chip:focus-visible,.nav-i:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+input[readonly]{background:var(--surface-2);color:var(--ink-2)}
+.invalid{border-color:var(--bad)}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-weight:600;font-size:14px}
+.req{color:var(--bad);margin-left:3px}
+.hint{font-size:12.5px;color:var(--ink-2)}
+.err{font-size:12.5px;color:var(--bad);min-height:0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.form-grid .full{grid-column:1/-1}
+.total-box{padding:10px 14px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--line)}
+.sum-box{padding:12px 14px;border-radius:10px;background:var(--surface-2);margin-bottom:12px;font-size:14px}
+.overlay{position:fixed;inset:0;background:rgba(8,20,28,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal{background:var(--surface);border-radius:16px;width:100%;max-width:560px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal.wide{max-width:760px}
+.modal-h{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
+.modal-b{padding:18px}
+.modal-f{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px}
+.kv dt{color:var(--ink-2)}.kv dd{margin:0}
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:200;max-width:min(380px,calc(100vw - 32px))}
+.toast{padding:11px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.3);border-left:5px solid var(--good)}
+.toast.err{border-left-color:var(--bad)}
+.prog{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog>i{display:block;height:100%;background:var(--good)}
+.chart-box{position:relative;height:300px}
+.paper{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:28px clamp(16px,4vw,44px)}
+.paper-h{text-align:center;margin-bottom:18px}
+.paper-h h3{font-size:19px}
+.sign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:44px;text-align:center;font-size:14px}
+.print-only{display:none}
+.org-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;margin-bottom:10px}
+.unit-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.unit-row>div:first-child{min-width:0}
+.login{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100vh}
+.l-brand{background:var(--side);color:var(--side-ink);padding:clamp(24px,5vw,56px);background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:28px 28px;display:flex;flex-direction:column;gap:18px}
+.l-brand h1{color:#fff;font-size:clamp(24px,3.4vw,36px)}
+.l-brand ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.l-brand li{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid rgba(255,255,255,.16);border-radius:10px}
+.credit{margin-top:auto;padding-top:16px;border-top:1px dashed rgba(255,255,255,.25);font-size:14px}
+.credit b{color:var(--accent)}
+.l-form{display:flex;align-items:center;justify-content:center;padding:clamp(16px,4vw,40px)}
+.l-card{width:100%;max-width:470px}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:11px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:transparent;padding:8px;border-radius:8px;font-weight:600;color:var(--ink-2)}
+.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.demo button{text-align:left;padding:8px 10px;border:1px solid var(--line);background:var(--surface);border-radius:10px;min-width:0}
+.demo button:hover{border-color:var(--brand)}
+.demo b{display:block;font-size:13.5px}.demo span{font-size:12px;color:var(--ink-2);overflow-wrap:anywhere}
+@media (max-width:1023px){
+ .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .2s}
+ .sidebar.open{transform:none}
+ .scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35}
+ .topbar .t-brand{display:block}
+}
+@media (min-width:1024px){.mob-only{display:none!important}}
+@media (max-width:899px){.login{grid-template-columns:1fr}.l-brand{padding-bottom:24px}}
+@media (max-width:640px){.form-grid{grid-template-columns:1fr}.kv{grid-template-columns:1fr}.sign{grid-template-columns:1fr}.u-name,.u-role{display:none}}
+@media (prefers-reduced-motion:reduce){.sidebar{transition:none}}
+@media print{
+ html:root:root:root{--bg:#fff;--surface:#fff;--surface-2:#f2f2f2;--line:#999;--ink:#000;--ink-2:#333;--good:#000;--good-bg:#fff;--info:#000;--info-bg:#fff;--warn:#000;--warn-bg:#fff;--bad:#000;--bad-bg:#fff;color-scheme:light}
+ .sidebar,.topbar,.scrim,.foot,.no-print,#toasts,#modal-root,.ph{display:none!important}
+ .app{display:block}.main{padding:0;max-width:none}
+ .paper{border:0;padding:0}.print-only{display:block!important}
+ .tw{overflow:visible;border:0}.tw table{min-width:0}
+ th,td{border:1px solid #777!important}
+ .badge::before{display:none}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="modal-root"></div>
+<div id="toasts" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function(){
+'use strict';
+var KEY='nyc_supply_v3',SKEY='nyc_supply_v3_me',SIGNUP_CODE='NYC2569';
+var DB=null,ME=null,VIEW='',ST={},TBL={},CH={},VIEWS={},AFTER={},ACT={},CHG={},FORMS={},OKFN=null;
+var $=function(s,r){return(r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var ROLES={admin:'ผู้ดูแลระบบ (Admin)',staff:'เจ้าหน้าที่พัสดุ',teacher:'อาจารย์และบุคลากร',library:'เจ้าหน้าที่ห้องสมุด'};
+var CATS=['คอมพิวเตอร์และอุปกรณ์','เครื่องมือช่างและเครื่องจักร','เครื่องใช้สำนักงาน','โสตทัศนูปกรณ์','เครื่องใช้ไฟฟ้าและอิเล็กทรอนิกส์','เฟอร์นิเจอร์','ยานพาหนะ','ครุภัณฑ์ห้องสมุด'];
+var STAT={good:['ใช้งานได้ดี','good'],borrowed:['ถูกยืม','info'],pending:['รอการตรวจสภาพ','warn'],broken:['ชำรุด/รอจำหน่าย','bad']};
+var REQS={pending:['รออนุมัติ','warn'],approved:['อนุมัติแล้ว','good'],rejected:['ไม่อนุมัติ','bad'],returned:['คืนแล้ว','info']};
+var REPS={pending:['รอดำเนินการ','warn'],inprogress:['กำลังซ่อม','info'],done:['ซ่อมเสร็จแล้ว','good']};
+var METHODS=['ขายทอดตลาด','แปรสภาพหรือทำลาย','โอน','แลกเปลี่ยน'];
+var MENU={
+ admin:[['a-dash','ภาพรวมระบบ','home'],['a-users','จัดการผู้ใช้งาน','users'],['a-units','ฝ่ายและแผนกวิชา','building'],['a-people','บุคลากรและหัวหน้าแผนก','contact'],['a-reports','รายงานสรุปครุภัณฑ์','file'],['a-log','บันทึกการใช้งานระบบ','history'],['a-settings','ตั้งค่าระบบ','settings']],
+ staff:[['dash','หน้าหลัก','home'],['registry','ทะเบียนครุภัณฑ์','box'],['borrow','เบิก-จ่ายและยืม-คืน','swap'],['repairs','จัดการแจ้งซ่อม','wrench'],['intake','รับเข้าพัสดุใหม่','plus'],['inspect','ตรวจนับสภาพประจำปี','clip'],['disposal','จำหน่ายครุภัณฑ์','trash'],['reports','รายงานสรุปทะเบียน','file']],
+ teacher:[['u-request','ยื่นคำขอเบิก-ยืม','send'],['u-repair','แจ้งซ่อมและติดตามสถานะ','wrench']],
+ library:[['u-request','ยื่นคำขอเบิก-ยืม','send'],['u-repair','แจ้งซ่อมและติดตามสถานะ','wrench']]
+};
+var P_={home:'M3 10.5 12 3l9 7.5V21H4z M9 21v-7h6v7',box:'M21 8 12 3 3 8v8l9 5 9-5z M3 8l9 5 9-5 M12 13v8',swap:'M7 4 3 8l4 4 M3 8h14 M17 20l4-4-4-4 M21 16H7',plus:'M12 5v14 M5 12h14',clip:'M9 4h6v3H9z M7 5H5v16h14V5h-2 M9 14l2 2 4-4',trash:'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v6 M14 11v6',file:'M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 16h6',wrench:'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z',users:'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1 M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7 M21 20v-1a4 4 0 0 0-3-3.9 M16 4.2a3.5 3.5 0 0 1 0 6.6',building:'M4 21V4h11v17 M15 9h5v12 M3 21h18 M8 8h3 M8 12h3 M8 16h3',contact:'M4 5h16v14H4z M9 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4 M5.5 16a3.5 3.5 0 0 1 7 0 M14 10h4 M14 14h4',history:'M12 8v4l3 2 M3 12a9 9 0 1 0 3-6.7 M3 4v5h5',settings:'M4 6h10 M18 6h2 M4 12h4 M12 12h8 M4 18h12 M14 4v4 M8 10v4 M16 16v4',out:'M9 4H5v16h4 M16 8l4 4-4 4 M20 12H9',menu:'M4 6h16 M4 12h16 M4 18h16',x:'M6 6l12 12 M18 6 6 18',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-4-4',edit:'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',check:'M5 12l5 5L20 7',print:'M7 8V3h10v5 M7 17H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3 M7 14h10v7H7z',send:'M21 3 3 11l7 3 3 7z M10 14l11-11',chart:'M4 20V4 M4 20h16 M8 16v-5 M12 16V8 M16 16v-3',coin:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M9 9h4.5a1.5 1.5 0 0 1 0 3H9 M9 12h5a1.5 1.5 0 0 1 0 3H9 M11 7v10',shield:'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2'};
+function ic(n,s){s=s||18;return '<svg class="ic" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(P_[n]||'')+'"/></svg>'}
+function pad(n){return String(n).padStart(2,'0')}
+function isoDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function todayISO(){return isoDate(new Date())}
+var THM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function fmtD(s){if(!s)return '-';var a=String(s).slice(0,10).split('-');return (+a[2])+' '+THM[a[1]-1]+' '+(+a[0]+543)}
+function fmtT(ts){if(!ts)return '-';var d=new Date(ts);return fmtD(isoDate(d))+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
+function isToday(ts){return !!ts&&isoDate(new Date(ts))===todayISO()}
+function fiscalYear(){var d=new Date();return String((d.getMonth()>=9?d.getFullYear()+1:d.getFullYear())+543)}
+function baht(n){return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function num(n){return Number(n||0).toLocaleString('en-US')}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function ago(d){return Date.now()-d*864e5}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return isoDate(d)}
+
+/* ---------- ข้อมูลตัวอย่าง ---------- */
+function seed(){
+ var P=function(id,n,pos,u,ph){return{id:id,name:n,position:pos,unitId:u,phone:ph||'',email:''}};
+ var people=[
+ P('p0','นายธีรพงษ์ เจริญสุข','ผู้อำนวยการวิทยาลัยเทคนิคนครนายก','f0','ต่อ 100'),
+ P('p1','นายประสิทธิ์ มั่นคง','รองผู้อำนวยการฝ่ายบริหารทรัพยากร','f1','ต่อ 110'),
+ P('p2','นางสาวสุนีย์ รุ่งเรือง','รองผู้อำนวยการฝ่ายวิชาการ','f2','ต่อ 120'),
+ P('p3','นายอนันต์ ศรีสวัสดิ์','รองผู้อำนวยการฝ่ายพัฒนากิจการนักเรียนนักศึกษา','f3','ต่อ 130'),
+ P('p4','นางวิภา แก้วมณี','รองผู้อำนวยการฝ่ายแผนงานและความร่วมมือ','f4','ต่อ 140'),
+ P('p5','นายสมศักดิ์ วงศ์ไทย','หัวหน้างานพัสดุ','w1','ต่อ 111'),
+ P('p6','นางสาวจิราพร พรหมวงศ์','หัวหน้างานการเงิน','w2','ต่อ 112'),
+ P('p7','นายวิชัย ชัยชนะ','หัวหน้างานบุคลากร','w3','ต่อ 113'),
+ P('p8','นายสุรชัย ใจกล้า','หัวหน้างานอาคารสถานที่','w4','ต่อ 114'),
+ P('p9','นางมาลี สุขสบาย','หัวหน้างานทะเบียน','w5','ต่อ 121'),
+ P('p10','นางสุภาพร ปัญญาดี','หัวหน้างานศูนย์วิทยบริการและห้องสมุด','w6','ต่อ 122'),
+ P('p11','นายกิตติ ร่าเริง','หัวหน้างานแนะแนวและกิจกรรม','w7','ต่อ 131'),
+ P('p12','นางสาวปราณี มีสุข','หัวหน้างานวางแผนและงบประมาณ','w8','ต่อ 141'),
+ P('p13','นายสมบัติ ยนต์ดี','หัวหน้าแผนกวิชาช่างยนต์','d1','ต่อ 201'),
+ P('p14','นายชาญชัย แสงสว่าง','หัวหน้าแผนกวิชาช่างไฟฟ้ากำลัง','d2','ต่อ 202'),
+ P('p15','นายธนา ศรีสุข','หัวหน้าแผนกวิชาช่างอิเล็กทรอนิกส์','d3','ต่อ 203'),
+ P('p16','นายพิพัฒน์ ตั้งใจ','หัวหน้าแผนกวิชาช่างกลโรงงาน','d4','ต่อ 204'),
+ P('p17','นายวีระ มั่นเหมาะ','หัวหน้าแผนกวิชาช่างเชื่อมโลหะ','d5','ต่อ 205'),
+ P('p18','นางอรทัย ทรัพย์มาก','หัวหน้าแผนกวิชาการบัญชี','d6','ต่อ 206'),
+ P('p19','นางสาวพิมลพรรณ พาณิชย์','หัวหน้าแผนกวิชาการตลาด','d7','ต่อ 207'),
+ P('p20','นายศุภชัย รักเรียน','หัวหน้าแผนกวิชาเทคโนโลยีสารสนเทศ','d8','ต่อ 208'),
+ P('p21','นางสาวชลธิชา ใจงาม','หัวหน้าแผนกวิชาสามัญสัมพันธ์','d9','ต่อ 209'),
+ P('p22','นายอภิชาติ สายรุ้ง','อาจารย์ (แผนกวิชาเทคโนโลยีสารสนเทศ)','d8','ต่อ 218'),
+ P('p23','นายประเสริฐ กลไก','อาจารย์ (แผนกวิชาช่างยนต์)','d1','ต่อ 211'),
+ P('p24','นางสาวนภัสสร แสงดาว','อาจารย์ (แผนกวิชาช่างอิเล็กทรอนิกส์)','d3','ต่อ 213'),
+ P('p25','นางสาวพิมพ์ใจ ทองดี','เจ้าหน้าที่พัสดุ','w1','ต่อ 115'),
+ P('p26','นางสาวรัตนา ใฝ่รู้','เจ้าหน้าที่ห้องสมุด','w6','ต่อ 123'),
+ P('p27','นายวัชระ ช่างฝีมือ','อาจารย์ (แผนกวิชาช่างกลโรงงาน)','d4','ต่อ 214'),
+ P('p28','นางสาวกมลวรรณ รักษ์ดี','อาจารย์ (แผนกวิชาการบัญชี)','d6','ต่อ 216')];
+ var U=function(id,t,n,par,h){return{id:id,type:t,name:n,parent:par,headId:h}};
+ var units=[U('f0','ฝ่าย','สำนักงานผู้อำนวยการ','','p0'),U('f1','ฝ่าย','ฝ่ายบริหารทรัพยากร','','p1'),U('f2','ฝ่าย','ฝ่ายวิชาการ','','p2'),U('f3','ฝ่าย','ฝ่ายพัฒนากิจการนักเรียนนักศึกษา','','p3'),U('f4','ฝ่าย','ฝ่ายแผนงานและความร่วมมือ','','p4'),
+ U('w1','งาน','งานพัสดุ','f1','p5'),U('w2','งาน','งานการเงิน','f1','p6'),U('w3','งาน','งานบุคลากร','f1','p7'),U('w4','งาน','งานอาคารสถานที่','f1','p8'),
+ U('w5','งาน','งานทะเบียน','f2','p9'),U('w6','งาน','งานศูนย์วิทยบริการและห้องสมุด','f2','p10'),U('w7','งาน','งานแนะแนวและกิจกรรม','f3','p11'),U('w8','งาน','งานวางแผนและงบประมาณ','f4','p12'),
+ U('d1','แผนกวิชา','ช่างยนต์','f2','p13'),U('d2','แผนกวิชา','ช่างไฟฟ้ากำลัง','f2','p14'),U('d3','แผนกวิชา','ช่างอิเล็กทรอนิกส์','f2','p15'),U('d4','แผนกวิชา','ช่างกลโรงงาน','f2','p16'),U('d5','แผนกวิชา','ช่างเชื่อมโลหะ','f2','p17'),U('d6','แผนกวิชา','การบัญชี','f2','p18'),U('d7','แผนกวิชา','การตลาด','f2','p19'),U('d8','แผนกวิชา','เทคโนโลยีสารสนเทศ','f2','p20'),U('d9','แผนกวิชา','สามัญสัมพันธ์','f2','p21')];
+ var C=CATS,A=function(code,name,cat,qty,unit,price,st,loc,dt){return{code:code,name:name,cat:cat,qty:qty,unit:unit,price:price,status:st,location:loc,recvDate:dt,source:'จัดซื้อ',inspectedFy:'',inspectedAt:''}};
+ var assets=[
+ A('7440-001-0001','คอมพิวเตอร์ตั้งโต๊ะ (Core i5)',C[0],30,'เครื่อง',18500,'good','ห้องปฏิบัติการคอมพิวเตอร์ 1 อาคาร 3','2023-06-15'),
+ A('7440-001-0002','คอมพิวเตอร์โน้ตบุ๊ก',C[0],12,'เครื่อง',22900,'good','ห้องแผนกเทคโนโลยีสารสนเทศ','2024-03-10'),
+ A('7440-002-0001','เครื่องพิมพ์เลเซอร์ขาวดำ',C[0],6,'เครื่อง',5900,'good','งานพัสดุ อาคาร 1','2022-09-20'),
+ A('7440-003-0001','สวิตช์เครือข่าย 24 พอร์ต',C[0],4,'ตัว',7800,'pending','ห้องเครือข่าย อาคาร 3','2021-11-05'),
+ A('7440-004-0001','จอมอนิเตอร์ 24 นิ้ว',C[0],20,'จอ',3900,'pending','ห้องปฏิบัติการคอมพิวเตอร์ 2','2022-02-14'),
+ A('7520-001-0001','เครื่องฉายโปรเจคเตอร์',C[3],8,'เครื่อง',16500,'good','ห้องโสตทัศนศึกษา','2023-01-18'),
+ A('7520-001-0002','ไมโครโฟนไร้สาย',C[3],6,'ชุด',4200,'good','ห้องโสตทัศนศึกษา','2023-01-18'),
+ A('7520-002-0001','กล้องถ่ายภาพ DSLR',C[3],3,'ตัว',28900,'good','งานประชาสัมพันธ์','2024-07-01'),
+ A('6670-001-0001','เครื่องกลึงโลหะ',C[1],4,'เครื่อง',285000,'good','โรงฝึกงานช่างกลโรงงาน','2020-05-12'),
+ A('6670-001-0002','เครื่องเชื่อมไฟฟ้าอินเวอร์เตอร์',C[1],14,'เครื่อง',9800,'good','โรงฝึกงานช่างเชื่อมโลหะ','2022-10-03'),
+ A('6670-002-0001','ชุดเครื่องมือช่างยนต์',C[1],10,'ชุด',12500,'good','โรงฝึกงานช่างยนต์','2023-08-22'),
+ A('6670-002-0002','เครื่องเจียรไฟฟ้า 4 นิ้ว',C[1],2,'เครื่อง',2800,'broken','โรงฝึกงานช่างกลโรงงาน','2019-04-09'),
+ A('6625-001-0001','ออสซิลโลสโคปดิจิทัล',C[4],8,'เครื่อง',24500,'good','ห้องปฏิบัติการอิเล็กทรอนิกส์','2022-12-01'),
+ A('6625-001-0002','ชุดฝึกวงจรไฟฟ้ากำลัง',C[4],6,'ชุด',38000,'pending','ห้องปฏิบัติการไฟฟ้ากำลัง','2021-06-30'),
+ A('4110-001-0001','เครื่องปรับอากาศ 24,000 BTU',C[4],10,'เครื่อง',32500,'good','ห้องปฏิบัติการคอมพิวเตอร์ / ห้องประชุม','2023-03-28'),
+ A('4110-001-0002','เครื่องปรับอากาศ 18,000 BTU',C[4],3,'เครื่อง',26900,'broken','ห้องพักอาจารย์ อาคาร 2','2018-08-15'),
+ A('7430-001-0001','เครื่องถ่ายเอกสารดิจิทัล',C[2],2,'เครื่อง',89000,'good','งานพัสดุ / งานทะเบียน','2022-05-17'),
+ A('7430-001-0002','เครื่องถ่ายเอกสาร (รุ่นเก่า)',C[2],1,'เครื่อง',45000,'broken','ห้องเก็บของ อาคาร 1','2016-02-11'),
+ A('7110-001-0001','โต๊ะทำงานเหล็ก',C[5],20,'ตัว',3200,'good','ห้องพักอาจารย์ / สำนักงาน','2021-04-20'),
+ A('7110-001-0002','เก้าอี้สำนักงาน',C[5],40,'ตัว',1850,'good','สำนักงาน / ห้องพักอาจารย์','2021-04-20'),
+ A('7110-002-0001','ตู้เก็บเอกสารเหล็ก 4 ลิ้นชัก',C[5],15,'ตู้',4600,'good','งานพัสดุ / งานการเงิน','2020-10-08'),
+ A('3510-001-0001','รถยนต์ตู้ 12 ที่นั่ง',C[6],1,'คัน',1250000,'good','โรงจอดรถ','2019-12-20'),
+ A('3510-002-0001','รถจักรยานยนต์',C[6],2,'คัน',52000,'good','โรงจอดรถ','2020-01-15'),
+ A('7110-003-0001','ชั้นวางหนังสือเหล็ก',C[7],12,'ชุด',6800,'good','ห้องสมุด','2022-07-07'),
+ A('7440-005-0001','เครื่องสแกนบาร์โค้ด',C[7],3,'ตัว',3200,'good','ห้องสมุด','2023-02-02'),
+ A('7440-005-0002','คอมพิวเตอร์สืบค้นข้อมูลห้องสมุด',C[7],5,'เครื่อง',17500,'good','ห้องสมุด','2023-02-02')];
+ var users=[
+ {id:'u1',name:'ผู้ดูแลระบบ',email:'admin@nyc.ac.th',password:'admin123',role:'admin',unitId:'d8',position:'ผู้ดูแลระบบสารสนเทศ',phone:'',active:true},
+ {id:'u2',name:'นางสาวพิมพ์ใจ ทองดี',email:'staff@nyc.ac.th',password:'staff123',role:'staff',unitId:'w1',position:'เจ้าหน้าที่พัสดุ',phone:'',active:true},
+ {id:'u3',name:'นายอภิชาติ สายรุ้ง',email:'teacher@nyc.ac.th',password:'teacher123',role:'teacher',unitId:'d8',position:'อาจารย์',phone:'',active:true},
+ {id:'u4',name:'นางสาวรัตนา ใฝ่รู้',email:'library@nyc.ac.th',password:'library123',role:'library',unitId:'w6',position:'เจ้าหน้าที่ห้องสมุด',phone:'',active:true},
+ {id:'u5',name:'นายประเสริฐ กลไก',email:'teacher2@nyc.ac.th',password:'teacher123',role:'teacher',unitId:'d1',position:'อาจารย์',phone:'',active:true},
+ {id:'u6',name:'นางสาวนภัสสร แสงดาว',email:'teacher3@nyc.ac.th',password:'teacher123',role:'teacher',unitId:'d3',position:'อาจารย์',phone:'',active:true}];
+ var T=todayISO(),Q=function(id,code,nm,u,un,qty,b,d,rs,st,cr,dec,note,ret,retAt){return{id:id,assetCode:code,assetName:nm,userId:u.id,userName:u.name,unitName:un,qty:qty,borrowDate:b,dueDate:d,reason:rs,status:st,createdAt:cr,decidedAt:dec||0,decidedBy:dec?'นางสาวพิมพ์ใจ ทองดี':'',note:note||'',returnDate:ret||'',returnedAt:retAt||0,returnCond:''}};
+ var requests=[
+ Q('q1','7520-001-0001','เครื่องฉายโปรเจคเตอร์',users[2],'เทคโนโลยีสารสนเทศ',2,addDays(-2),addDays(3),'ใช้ในการเรียนการสอนวิชาการเขียนโปรแกรม ห้อง 3302','approved',ago(3),ago(3)),
+ Q('q2','7520-001-0002','ไมโครโฟนไร้สาย',users[3],'งานศูนย์วิทยบริการและห้องสมุด',2,addDays(1),addDays(2),'จัดกิจกรรมสัปดาห์ห้องสมุดและนิทรรศการหนังสือ','pending',Date.now()-36e5),
+ Q('q3','6670-002-0001','ชุดเครื่องมือช่างยนต์',users[4],'ช่างยนต์',3,addDays(2),addDays(9),'ใช้ในการสอบปฏิบัติปลายภาค ปวช.2','pending',ago(1)),
+ Q('q4','7440-001-0002','คอมพิวเตอร์โน้ตบุ๊ก',users[2],'เทคโนโลยีสารสนเทศ',1,addDays(-20),addDays(-13),'นำไปใช้ในการอบรมครูนอกสถานที่','returned',ago(21),ago(21),'',addDays(-13),ago(13)),
+ Q('q5','7520-002-0001','กล้องถ่ายภาพ DSLR',users[3],'งานศูนย์วิทยบริการและห้องสมุด',1,addDays(-6),addDays(-4),'ถ่ายภาพกิจกรรมนอกสถานที่','rejected',ago(7),ago(6),'ต้องมีหนังสือขออนุมัติจากฝ่ายก่อนจึงจะอนุมัติได้'),
+ Q('q6','6625-001-0001','ออสซิลโลสโคปดิจิทัล',users[5],'ช่างอิเล็กทรอนิกส์',2,addDays(-10),addDays(-3),'ใช้ในโครงงานนักศึกษาระดับ ปวส.','approved',ago(11),ago(10)),
+ Q('q7','7440-002-0001','เครื่องพิมพ์เลเซอร์ขาวดำ',users[2],'เทคโนโลยีสารสนเทศ',1,T,addDays(7),'พิมพ์เอกสารประเมินผลโครงงานนักศึกษา','approved',Date.now()-72e5,Date.now()-36e5)];
+ var repairs=[
+ {id:'r1',assetCode:'4110-001-0002',assetName:'เครื่องปรับอากาศ 18,000 BTU',userId:'u3',userName:'นายอภิชาติ สายรุ้ง',unitName:'เทคโนโลยีสารสนเทศ',symptom:'เครื่องไม่เย็น มีน้ำหยดจากคอยล์เย็น',urgency:'ด่วน',status:'inprogress',createdAt:ago(4),updatedAt:ago(1),note:'ช่างตรวจพบน้ำยาแอร์รั่ว รออะไหล่'},
+ {id:'r2',assetCode:'6625-001-0001',assetName:'ออสซิลโลสโคปดิจิทัล',userId:'u6',userName:'นางสาวนภัสสร แสงดาว',unitName:'ช่างอิเล็กทรอนิกส์',symptom:'ปุ่มปรับสัญญาณหลวม หน้าจอกระพริบเป็นบางครั้ง',urgency:'ปกติ',status:'pending',createdAt:ago(1),updatedAt:ago(1),note:''},
+ {id:'r3',assetCode:'7440-002-0001',assetName:'เครื่องพิมพ์เลเซอร์ขาวดำ',userId:'u4',userName:'นางสาวรัตนา ใฝ่รู้',unitName:'งานศูนย์วิทยบริการและห้องสมุด',symptom:'กระดาษติดบ่อย พิมพ์แล้วมีเส้นดำ',urgency:'ปกติ',status:'done',createdAt:ago(12),updatedAt:ago(9),note:'เปลี่ยนลูกยางดึงกระดาษและทำความสะอาดดรัมแล้ว'}];
+ var logs=[{ts:ago(1),user:'นางสาวพิมพ์ใจ ทองดี',role:'staff',text:'อนุมัติคำขอยืม เครื่องพิมพ์เลเซอร์ขาวดำ x1'},{ts:ago(2),user:'ผู้ดูแลระบบ',role:'admin',text:'เพิ่มข้อมูลฝ่ายและแผนกวิชา (ข้อมูลตัวอย่าง)'}];
+ return{assets:assets,requests:requests,repairs:repairs,disposals:[],users:users,units:units,people:people,logs:logs};
+}
+function load(){var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+ if(raw){try{DB=JSON.parse(raw);if(DB&&DB.assets&&DB.users&&DB.units)return}catch(e){}}
+ DB=seed();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
+function addLog(t){DB.logs.unshift({ts:Date.now(),user:ME?ME.name:'-',role:ME?ME.role:'',text:t});DB.logs=DB.logs.slice(0,300)}
+/* ---------- ตัวช่วยคำนวณ ---------- */
+function outQty(code){return DB.requests.filter(function(r){return r.assetCode===code&&r.status==='approved'}).reduce(function(s,r){return s+r.qty},0)}
+function availQty(a){return a.qty-outQty(a.code)}
+function effSt(a){return a.status==='good'&&availQty(a)<=0?'borrowed':a.status}
+function assetBy(code){return DB.assets.find(function(a){return a.code===code})}
+function unitBy(id){return DB.units.find(function(u){return u.id===id})}
+function unitName(id){var u=unitBy(id);return u?u.name:'-'}
+function personBy(id){return DB.people.find(function(p){return p.id===id})}
+function badge(k,m){var x=m[k]||[k,'mute'];return '<span class="badge '+x[1]+' tone-'+x[1]+'">'+esc(x[0])+'</span>'}
+function statusTotals(){var t={good:0,borrowed:0,pending:0,broken:0};DB.assets.forEach(function(a){var o=outQty(a.code);if(a.status==='good'){t.good+=a.qty-o;t.borrowed+=o}else t[a.status]+=a.qty});return t}
+function headTags(pid){return DB.units.filter(function(u){return u.headId===pid}).map(function(u){return 'หัวหน้า'+u.type})}
+/* ---------- UI helpers ---------- */
+function toast(m,t){var el=document.createElement('div');el.className='toast'+(t==='err'?' err':'');el.textContent=m;$('#toasts').appendChild(el);setTimeout(function(){el.remove()},t==='err'?5200:3600)}
+function openModal(title,html,o){o=o||{};$('#modal-root').innerHTML='<div class="overlay"><div class="modal'+(o.wide?' wide':'')+'" role="dialog" aria-modal="true"><div class="modal-h"><h3>'+esc(title)+'</h3><button class="icon-btn" data-act="modal-close" aria-label="ปิด">'+ic('x')+'</button></div><div class="modal-b">'+html+'</div></div></div>';
+ var f=$('#modal-root input:not([readonly]):not([type=hidden]):not([type=checkbox]),#modal-root select,#modal-root textarea');if(f)setTimeout(function(){f.focus()},40)}
+function closeModal(){$('#modal-root').innerHTML=''}
+function confirmBox(o){OKFN=o.onOk;openModal(o.title,'<p>'+o.msg+'</p><div class="modal-f"><button class="btn" data-act="modal-close">ยกเลิก</button><button class="btn '+(o.danger?'dng':'pri')+'" data-act="confirm-ok">'+esc(o.ok||'ยืนยัน')+'</button></div>')}
+var F={
+ in:function(n,v,o){o=o||{};return '<input id="f-'+n+'" name="'+n+'" type="'+(o.type||'text')+'" value="'+esc(v==null?'':v)+'" placeholder="'+esc(o.ph||'')+'" '+(o.attr||'')+'>'},
+ ta:function(n,v,o){o=o||{};return '<textarea id="f-'+n+'" name="'+n+'" rows="'+(o.rows||3)+'" placeholder="'+esc(o.ph||'')+'">'+esc(v||'')+'</textarea>'},
+ sel:function(n,opts,v,o){o=o||{};var b=o.blank===false?'':'<option value="">'+esc(o.blank||'— เลือก —')+'</option>';return '<select id="f-'+n+'" name="'+n+'" '+(o.attr||'')+'>'+b+opts.map(function(x){var a=Array.isArray(x)?x:[x,x];return '<option value="'+esc(a[0])+'"'+(String(a[0])===String(v)?' selected':'')+'>'+esc(a[1])+'</option>'}).join('')+'</select>'},
+ fld:function(l,n,c,o){o=o||{};return '<div class="fld '+(o.cls||'')+'"><label for="f-'+n+'">'+l+(o.req?'<span class="req">*</span>':'')+'</label>'+c+(o.hint?'<div class="hint">'+o.hint+'</div>':'')+'<div class="err" data-err="'+n+'"></div></div>'}
+};
+function fd(f){var o={};new FormData(f).forEach(function(v,k){o[k]=typeof v==='string'?v.trim():v});return o}
+function showErr(f,er){$$('.err',f).forEach(function(x){x.textContent=''});$$('.invalid',f).forEach(function(x){x.classList.remove('invalid')});
+ var ks=Object.keys(er);ks.forEach(function(k){var m=$('[data-err="'+k+'"]',f);if(m)m.textContent=er[k];var i=f.elements[k];if(i&&i.classList)i.classList.add('invalid')});
+ if(ks.length){toast(er[ks[0]],'err');var i=f.elements[ks[0]];if(i&&i.focus)i.focus();return true}return false}
+function empty(m){return '<div class="empty">'+ic('box',30)+'<p>'+m+'</p></div>'}
+function ph(t,s,a){return '<div class="ph"><div><h2>'+t+'</h2>'+(s?'<p class="muted">'+s+'</p>':'')+'</div><div class="ph-a">'+(a||'')+'</div></div>'}
+function statCard(l,v,s,i,t){return '<div class="stat"><div class="stat-i tone-'+t+'">'+ic(i,22)+'</div><div style="min-width:0"><div class="stat-v">'+v+'</div><div class="stat-l">'+l+'</div>'+(s?'<div class="stat-s">'+s+'</div>':'')+'</div></div>'}
+function chips(k,items,cur){return '<div class="chips">'+items.map(function(x){return '<button class="chip'+((cur||'')===x[0]?' on':'')+'" data-act="chip" data-k="'+k+'" data-v="'+esc(x[0])+'">'+esc(x[1])+(x[2]!=null?' ('+x[2]+')':'')+'</button>'}).join('')+'</div>'}
+function cv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function mkChart(id,cfg){var el=$('#'+id);if(!el)return;if(typeof Chart==='undefined'){el.parentNode.insertAdjacentHTML('beforeend','<p class="muted">โหลดไลบรารีกราฟไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต</p>');return}
+ if(CH[id])CH[id].destroy();Chart.defaults.color=cv('--ink-2');Chart.defaults.font.family="Sarabun,sans-serif";Chart.defaults.borderColor=cv('--line');CH[id]=new Chart(el,cfg)}
+function killCharts(){Object.keys(CH).forEach(function(k){try{CH[k].destroy()}catch(e){}});CH={}}
+/* ---------- Shell & routing ---------- */
+function labelOf(v){var m=MENU[ME.role].find(function(x){return x[0]===v});return m?m[1]:''}
+function renderApp(){
+ var m=MENU[ME.role],ini=ME.name.replace(/^(นาย|นางสาว|นาง)/,'').trim().charAt(0)||'ผ';
+ $('#root').innerHTML='<div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><div class="logo">นย</div><div><div class="b1">ครุภัณฑ์งานพัสดุ</div><div class="b2">วิทยาลัยเทคนิคนครนายก</div></div></div><div class="role-tag">'+ic('shield',14)+' '+esc(ROLES[ME.role])+'</div><nav>'+
+ m.map(function(x){return '<a href="#" class="nav-i" data-act="nav" data-v="'+x[0]+'">'+ic(x[2],19)+'<span>'+x[1]+'</span></a>'}).join('')+'</nav><div class="side-foot"><div>พัฒนาโดย</div><b>นายวรธวัช ธนูศร</b><div>ทส.3/1 แผนกวิชาเทคโนโลยีสารสนเทศ</div></div></aside><div class="scrim" data-act="side-close"></div>'+
+ '<div class="content"><header class="topbar"><button class="icon-btn mob-only" data-act="side-open" aria-label="เปิดเมนู">'+ic('menu',22)+'</button><span class="t-brand">ครุภัณฑ์งานพัสดุ</span><div class="chip-user"><div style="text-align:right;min-width:0"><div class="u-name">'+esc(ME.name)+'</div><div class="u-role">'+esc(ROLES[ME.role])+'</div></div><div class="avatar">'+esc(ini)+'</div><button class="btn sm" data-act="logout">'+ic('out',16)+' ออกจากระบบ</button></div></header><main id="main" class="main"></main><footer class="foot">ระบบบริหารจัดการครุภัณฑ์งานพัสดุ วิทยาลัยเทคนิคนครนายก · โครงงานนักศึกษา แผนกวิชาเทคโนโลยีสารสนเทศ · ผู้จัดทำ นายวรธวัช ธนูศร ทส.3/1</footer></div></div>';
+ go(VIEW)}
+function go(v,keep){
+ if(!MENU[ME.role].some(function(x){return x[0]===v}))v=MENU[ME.role][0][0];
+ VIEW=v;ST[v]=ST[v]||{};killCharts();
+ $('#main').innerHTML=VIEWS[v]();if(TBL[v])TBL[v]();if(AFTER[v])AFTER[v]();
+ $$('.nav-i').forEach(function(a){a.classList.toggle('on',a.dataset.v===v)});
+ $('#sidebar').classList.remove('open');$('.scrim').classList.remove('open');
+ if(!keep)window.scrollTo(0,0)}
+function refresh(){var y=window.scrollY;go(VIEW,true);window.scrollTo(0,y)}
+function login(u,msg){ME=u;try{localStorage.setItem(SKEY,u.id)}catch(e){}VIEW='';addLog('เข้าสู่ระบบ');save();renderApp();toast(msg||('ยินดีต้อนรับ '+u.name))}
+function renderLogin(tab){
+ tab=tab||'login';
+ var demos=[['admin@nyc.ac.th','ผู้ดูแลระบบ (Admin)'],['staff@nyc.ac.th','เจ้าหน้าที่พัสดุ'],['teacher@nyc.ac.th','อาจารย์และบุคลากร'],['library@nyc.ac.th','เจ้าหน้าที่ห้องสมุด']];
+ var form=tab==='login'?
+ '<form data-form="login" novalidate class="form-grid" style="grid-template-columns:1fr">'+F.fld('อีเมล','email',F.in('email','',{type:'email',ph:'name@nyc.ac.th'}),{req:1})+F.fld('รหัสผ่าน','password',F.in('password','',{type:'password',ph:'อย่างน้อย 6 ตัวอักษร'}),{req:1})+'<button class="btn pri" style="justify-content:center">เข้าสู่ระบบ</button></form>'+
+ '<div style="margin:20px 0 8px" class="muted">ทดลองใช้งานด่วน (Quick Demo Login)</div><div class="demo">'+demos.map(function(d){return '<button data-act="demo" data-e="'+d[0]+'"><b>'+d[1]+'</b><span>'+d[0]+'</span></button>'}).join('')+'</div>':
+ '<form data-form="signup" novalidate class="form-grid">'+F.fld('ชื่อ-สกุล','name',F.in('name','',{ph:'เช่น นายสมชาย ใจดี'}),{req:1,cls:'full'})+F.fld('อีเมล','email',F.in('email','',{type:'email'}),{req:1,cls:'full'})+F.fld('รหัสผ่าน','password',F.in('password','',{type:'password'}),{req:1})+F.fld('ยืนยันรหัสผ่าน','password2',F.in('password2','',{type:'password'}),{req:1})+
+ F.fld('บทบาทผู้ใช้งาน','role',F.sel('role',[['teacher',ROLES.teacher],['library',ROLES.library],['staff',ROLES.staff],['admin',ROLES.admin]],'teacher',{blank:false,attr:'data-chg="su-role"'}),{req:1,cls:'full'})+
+ '<div class="full" id="code-box" hidden>'+F.fld('รหัสยืนยันสิทธิ์เจ้าหน้าที่','code',F.in('code','',{ph:'รหัสสำหรับพัสดุ/ผู้ดูแลระบบ'}),{req:1,hint:'สำหรับทดสอบ ใช้รหัส <b>'+SIGNUP_CODE+'</b>'})+'</div>'+
+ F.fld('ฝ่าย / งาน / แผนกวิชาที่สังกัด','unitId',F.sel('unitId',DB.units.filter(function(u){return u.type!=='ฝ่าย'}).map(function(u){return [u.id,u.type+u.name]}),''),{req:1,cls:'full'})+F.fld('ตำแหน่ง (ถ้ามี)','position',F.in('position','',{ph:'เช่น อาจารย์'}),{cls:'full'})+'<button class="btn pri full" style="justify-content:center">สมัครสมาชิก</button></form>';
+ $('#root').innerHTML='<div class="login"><section class="l-brand"><div class="brand" style="padding:0"><div class="logo">นย</div><div><div class="b1">วิทยาลัยเทคนิคนครนายก</div><div class="b2">Nakhon Nayok Technical College</div></div></div><h1>ระบบบริหารจัดการครุภัณฑ์งานพัสดุ</h1><p>ทะเบียนครุภัณฑ์ เบิก-ยืม แจ้งซ่อม ตรวจนับประจำปี และจำหน่ายตามระเบียบพัสดุภาครัฐ ในระบบเดียว</p><ul>'+
+ ['admin','staff','teacher','library'].map(function(r){return '<li>'+ic({admin:'shield',staff:'box',teacher:'contact',library:'file'}[r],18)+'<span>'+ROLES[r]+'</span></li>'}).join('')+'</ul><div class="credit">โครงงานนักศึกษา แผนกวิชาเทคโนโลยีสารสนเทศ<br>ผู้จัดทำ: <b>นายวรธวัช ธนูศร ทส.3/1</b></div></section><section class="l-form"><div class="l-card"><h2 style="font-size:24px;margin-bottom:14px">'+(tab==='login'?'เข้าสู่ระบบ':'สมัครสมาชิก')+'</h2><div class="tabs"><button data-act="ltab" data-v="login" class="'+(tab==='login'?'on':'')+'">เข้าสู่ระบบ</button><button data-act="ltab" data-v="signup" class="'+(tab==='signup'?'on':'')+'">สมัครสมาชิก</button></div>'+form+'</div></section></div>'}
+FORMS.login=function(f){var v=fd(f),er={};
+ if(!v.email)er.email='กรุณากรอกอีเมล';else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))er.email='รูปแบบอีเมลไม่ถูกต้อง';
+ if(!v.password)er.password='กรุณากรอกรหัสผ่าน';
+ if(showErr(f,er))return;
+ var u=DB.users.find(function(x){return x.email.toLowerCase()===v.email.toLowerCase()&&x.password===v.password});
+ if(!u){showErr(f,{password:'อีเมลหรือรหัสผ่านไม่ถูกต้อง'});return}
+ if(!u.active){showErr(f,{email:'บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ'});return}
+ login(u)};
+FORMS.signup=function(f){var v=fd(f),er={};
+ if(!v.name||v.name.length<3)er.name='กรุณากรอกชื่อ-สกุล (อย่างน้อย 3 ตัวอักษร)';
+ if(!v.email)er.email='กรุณากรอกอีเมล';else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))er.email='รูปแบบอีเมลไม่ถูกต้อง';else if(DB.users.some(function(x){return x.email.toLowerCase()===v.email.toLowerCase()}))er.email='อีเมลนี้ถูกใช้สมัครแล้ว';
+ if(!v.password||v.password.length<6)er.password='รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+ if(v.password2!==v.password)er.password2='รหัสผ่านทั้งสองช่องไม่ตรงกัน';
+ if((v.role==='staff'||v.role==='admin')&&v.code!==SIGNUP_CODE)er.code='รหัสยืนยันสิทธิ์ไม่ถูกต้อง';
+ if(!v.unitId)er.unitId='กรุณาเลือกหน่วยงานที่สังกัด';
+ if(showErr(f,er))return;
+ var u={id:uid('u'),name:v.name,email:v.email,password:v.password,role:v.role,unitId:v.unitId,position:v.position||ROLES[v.role],phone:'',active:true};
+ DB.users.push(u);login(u,'สมัครสมาชิกสำเร็จ ยินดีต้อนรับ '+u.name)};
+CHG['su-role']=function(el){$('#code-box').hidden=!(el.value==='staff'||el.value==='admin')};
+ACT.ltab=function(t){renderLogin(t.dataset.v)};
+ACT.demo=function(t){var u=DB.users.find(function(x){return x.email===t.dataset.e});if(u)login(u)};
+ACT.logout=function(){addLog('ออกจากระบบ');save();ME=null;try{localStorage.removeItem(SKEY)}catch(e){}killCharts();renderLogin()};
+ACT.nav=function(t){go(t.dataset.v)};
+ACT['side-open']=function(){$('#sidebar').classList.add('open');$('.scrim').classList.add('open')};
+ACT['side-close']=function(){$('#sidebar').classList.remove('open');$('.scrim').classList.remove('open')};
+ACT['modal-close']=closeModal;
+ACT['confirm-ok']=function(){var f=OKFN;OKFN=null;closeModal();if(f)f()};
+ACT.chip=function(t){ST[VIEW][t.dataset.k]=t.dataset.v;refresh()};
+ACT.print=function(){toast('กำลังเปิดหน้าต่างพิมพ์ (หากไม่แสดง ให้เปิดไฟล์ HTML ในเบราว์เซอร์แล้วกด Ctrl+P)');try{window.print()}catch(e){}};
+/* ---------- เจ้าหน้าที่พัสดุ: Dashboard ---------- */
+VIEWS.dash=function(){
+ var tot=0,val=0;DB.assets.forEach(function(a){tot+=a.qty;val+=a.qty*a.price});
+ var td=DB.requests.filter(function(r){return isToday(r.createdAt)||isToday(r.decidedAt)||isToday(r.returnedAt)}).length;
+ var pq=DB.requests.filter(function(r){return r.status==='pending'}),pr=DB.repairs.filter(function(r){return r.status==='pending'});
+ var m=ST.dash.metric||'qty';
+ return ph('หน้าหลัก','ภาพรวมงานพัสดุ ณ วันที่ '+fmtD(todayISO()))+
+ '<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">'+
+ statCard('จำนวนพัสดุทั้งหมด',num(tot),num(DB.assets.length)+' รายการในทะเบียน','box','brand')+
+ statCard('รายการเบิก-จ่ายวันนี้',num(td),'ยื่นขอ อนุมัติ หรือรับคืนวันนี้','swap','info')+
+ statCard('รายการรอดำเนินการ',num(pq.length+pr.length),pq.length+' คำขอยืม · '+pr.length+' งานซ่อม','clock','warn')+
+ statCard('มูลค่ารวมครุภัณฑ์',baht(val),'บาท','coin','good')+'</div>'+
+ '<div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4"><div class="card lg:col-span-2"><h3>สัดส่วนสถานะครุภัณฑ์ (ตามจำนวนชิ้น)</h3><div class="chart-box"><canvas id="c-status" role="img" aria-label="กราฟโดนัทสถานะครุภัณฑ์"></canvas></div></div>'+
+ '<div class="card lg:col-span-3"><div class="flex justify-between items-center flex-wrap gap-2" style="margin-bottom:10px"><h3 style="margin:0">ครุภัณฑ์ตามหมวดหมู่</h3><div class="chips" style="margin:0"><button class="chip'+(m==='qty'?' on':'')+'" data-act="metric" data-v="qty">จำนวน</button><button class="chip'+(m==='value'?' on':'')+'" data-act="metric" data-v="value">มูลค่า (บาท)</button></div></div><div class="chart-box"><canvas id="c-cat" role="img" aria-label="กราฟแท่งตามหมวดหมู่"></canvas></div></div></div>'+
+ '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4"><div class="card"><div class="flex justify-between items-center" style="margin-bottom:8px"><h3 style="margin:0">คำขอเบิก-ยืมที่รออนุมัติ</h3><button class="link-btn" data-act="nav" data-v="borrow">ไปหน้าเบิก-ยืม</button></div>'+
+ (pq.length?pq.slice(0,5).map(function(r){return '<div class="unit-row"><div><b>'+esc(r.assetName)+'</b> ×'+r.qty+'<div class="sub">'+esc(r.userName)+' · '+esc(r.unitName)+'</div></div>'+badge('pending',REQS)+'</div>'}).join(''):'<p class="muted">ไม่มีคำขอที่ค้างอยู่</p>')+'</div>'+
+ '<div class="card"><div class="flex justify-between items-center" style="margin-bottom:8px"><h3 style="margin:0">งานแจ้งซ่อมที่รอดำเนินการ</h3><button class="link-btn" data-act="nav" data-v="repairs">ไปหน้าจัดการแจ้งซ่อม</button></div>'+
+ (pr.length?pr.slice(0,5).map(function(r){return '<div class="unit-row"><div><b>'+esc(r.assetName)+'</b><div class="sub">'+esc(r.symptom)+'</div></div>'+badge('pending',REPS)+'</div>'}).join(''):'<p class="muted">ไม่มีงานซ่อมที่ค้างอยู่</p>')+'</div></div>'};
+ACT.metric=function(t){ST.dash.metric=t.dataset.v;refresh()};
+AFTER.dash=function(){
+ var t=statusTotals(),keys=['good','borrowed','pending','broken'],cols=['--good','--info','--warn','--bad'];
+ mkChart('c-status',{type:'doughnut',data:{labels:keys.map(function(k){return STAT[k][0]+': '+num(t[k])}),datasets:[{data:keys.map(function(k){return t[k]}),backgroundColor:cols.map(cv),borderColor:cv('--surface'),borderWidth:2}]},options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom'}}}});
+ var m=ST.dash.metric||'qty',ag=CATS.map(function(c){var s=0;DB.assets.forEach(function(a){if(a.cat===c)s+=m==='qty'?a.qty:a.qty*a.price});return s});
+ mkChart('c-cat',{type:'bar',data:{labels:CATS,datasets:[{label:m==='qty'?'จำนวน (ชิ้น)':'มูลค่า (บาท)',data:ag,backgroundColor:cv('--brand'),borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return (m==='qty'?num(c.raw)+' ชิ้น':baht(c.raw)+' บาท')}}}},scales:{x:{ticks:{callback:function(v){return v>=1e6?(v/1e6)+' ล.':v>=1e3?(v/1e3)+' พ.':v}}},y:{grid:{display:false}}}}})};
+
+/* ---------- ทะเบียนครุภัณฑ์ ---------- */
+function assetForm(a,mode){
+ a=a||{};var ed=mode==='edit',intake=mode==='intake';
+ return '<form data-form="asset" data-mode="'+mode+'" novalidate class="form-grid">'+
+ F.fld('รหัสครุภัณฑ์','code',F.in('code',a.code||'',{ph:'เช่น 7440-001-0003',attr:ed?'readonly':''})+(ed?'':'<button type="button" class="link-btn" data-act="gen-code">สร้างรหัสอัตโนมัติ</button>'),{req:1,hint:ed?'รหัสครุภัณฑ์แก้ไขไม่ได้':''})+
+ F.fld('ชื่อรายการ','name',F.in('name',a.name||''),{req:1})+
+ F.fld('หมวดหมู่','cat',F.sel('cat',CATS,a.cat||''),{req:1})+
+ F.fld('สถานที่จัดเก็บ','location',F.in('location',a.location||''),{req:1})+
+ F.fld('จำนวน','qty',F.in('qty',a.qty==null?'':a.qty,{type:'number',attr:'min="1" step="1" data-calc="1"'}),{req:1})+
+ F.fld('หน่วยนับ','unit',F.in('unit',a.unit||'',{ph:'เครื่อง / ชุด / ตัว'}),{req:1})+
+ F.fld('ราคาต่อหน่วย (บาท)','price',F.in('price',a.price==null?'':a.price,{type:'number',attr:'min="0" step="0.01" data-calc="1"'}),{req:1})+
+ F.fld('วันที่ตรวจรับ','recvDate',F.in('recvDate',a.recvDate||todayISO(),{type:'date',attr:'max="'+todayISO()+'"'}),{req:1})+
+ (intake?F.fld('ที่มา','source',F.sel('source',['จัดซื้อ','ได้รับมอบ','ได้รับบริจาค'],'จัดซื้อ',{blank:false})):F.fld('สถานะการใช้งาน','status',F.sel('status',[['good','ใช้งานได้ดี'],['pending','รอการตรวจสภาพ'],['broken','ชำรุด/รอจำหน่าย']],a.status||'good',{blank:false})))+
+ '<div class="total-box full">มูลค่ารวม <b id="calc-total">'+baht((a.qty||0)*(a.price||0))+'</b> บาท</div>'+
+ '<div class="modal-f full">'+(intake?'':'<button type="button" class="btn" data-act="modal-close">ยกเลิก</button>')+'<button class="btn pri">'+ic('check',16)+' บันทึก'+(ed?'การแก้ไข':'ข้อมูล')+'</button></div></form>'}
+document.addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.calc){var f=t.form,b=$('#calc-total',f);if(b)b.textContent=baht((Number(f.elements.qty.value)||0)*(Number(f.elements.price.value)||0))}});
+ACT['gen-code']=function(t){var f=t.closest('form'),mx=0,y=new Date().getFullYear();DB.assets.forEach(function(a){var m=/^NYC-\d{4}-(\d+)$/.exec(a.code);if(m)mx=Math.max(mx,+m[1])});f.elements.code.value='NYC-'+y+'-'+pad3(mx+1)};
+function pad3(n){return String(n).padStart(3,'0')}
+FORMS.asset=function(f){
+ var v=fd(f),mode=f.dataset.mode,ed=mode==='edit',er={},code=v.code,qty=Number(v.qty),price=Number(v.price);
+ if(!code)er.code='กรุณากรอกรหัสครุภัณฑ์';else if(!ed&&DB.assets.some(function(x){return x.code.toLowerCase()===code.toLowerCase()}))er.code='รหัสครุภัณฑ์ "'+code+'" ซ้ำกับรายการที่มีอยู่ในทะเบียน';
+ if(!v.name)er.name='กรุณากรอกชื่อรายการ';
+ if(!v.cat)er.cat='กรุณาเลือกหมวดหมู่';
+ if(!v.location)er.location='กรุณากรอกสถานที่จัดเก็บ';
+ if(v.qty===''||!Number.isInteger(qty)||qty<1)er.qty='จำนวนต้องเป็นจำนวนเต็มตั้งแต่ 1 ขึ้นไป';
+ else if(ed&&qty<outQty(code))er.qty='จำนวนต้องไม่น้อยกว่าจำนวนที่ถูกยืมอยู่ ('+outQty(code)+')';
+ if(!v.unit)er.unit='กรุณากรอกหน่วยนับ';
+ if(v.price===''||isNaN(price)||price<0)er.price='กรุณากรอกราคาต่อหน่วย (ตัวเลข 0 ขึ้นไป)';
+ if(!v.recvDate)er.recvDate='กรุณาเลือกวันที่ตรวจรับ';else if(v.recvDate>todayISO())er.recvDate='วันที่ตรวจรับต้องไม่เกินวันนี้';
+ if(ed&&v.status&&v.status!=='good'&&outQty(code)>0)er.status='ครุภัณฑ์ถูกยืมอยู่ ต้องรับคืนก่อนเปลี่ยนสถานะ';
+ if(showErr(f,er))return;
+ if(ed){var a=assetBy(code);a.name=v.name;a.cat=v.cat;a.location=v.location;a.qty=qty;a.unit=v.unit;a.price=price;a.recvDate=v.recvDate;a.status=v.status;addLog('แก้ไขข้อมูลครุภัณฑ์ '+code);save();closeModal();toast('บันทึกการแก้ไขเรียบร้อย');refresh();return}
+ DB.assets.push({code:code,name:v.name,cat:v.cat,qty:qty,unit:v.unit,price:price,status:v.status||'good',location:v.location,recvDate:v.recvDate,source:v.source||'จัดซื้อ',inspectedFy:'',inspectedAt:''});
+ addLog('รับเข้าครุภัณฑ์ '+code+' '+v.name+' x'+qty);save();toast('บันทึกครุภัณฑ์ "'+v.name+'" เข้าทะเบียนเรียบร้อย');
+ if(mode==='intake'){f.reset();f.elements.recvDate.value=todayISO();$('#calc-total').textContent='0.00';if(TBL.intake)TBL.intake()}else{closeModal();refresh()}};
+VIEWS.registry=function(){var s=ST.registry;
+ return ph('ทะเบียนพัสดุ/ครุภัณฑ์','รายการครุภัณฑ์ทั้งหมดในความรับผิดชอบของงานพัสดุ','<button class="btn pri" data-act="asset-add">'+ic('plus',16)+' เพิ่มครุภัณฑ์</button>')+
+ '<div class="filters"><input data-f="q" type="search" placeholder="ค้นหา รหัส / ชื่อ / สถานที่" value="'+esc(s.q||'')+'" aria-label="ค้นหา">'+F.sel('cat',CATS,s.cat||'',{blank:'ทุกหมวดหมู่',attr:'data-f="cat"'})+F.sel('st',Object.keys(STAT).map(function(k){return [k,STAT[k][0]]}),s.st||'',{blank:'ทุกสถานะ',attr:'data-f="st"'})+'</div><div id="tbl"></div>'};
+TBL.registry=function(){var s=ST.registry,q=(s.q||'').toLowerCase();
+ var rows=DB.assets.filter(function(a){return(!s.cat||a.cat===s.cat)&&(!s.st||effSt(a)===s.st)&&(!q||(a.code+' '+a.name+' '+a.location).toLowerCase().indexOf(q)>=0)});
+ $('#tbl').innerHTML='<p class="sub" style="margin-bottom:6px">แสดง '+rows.length+' จาก '+DB.assets.length+' รายการ</p>'+(rows.length?'<div class="tw"><table><thead><tr><th>รหัสครุภัณฑ์</th><th>ชื่อรายการ</th><th>หมวดหมู่</th><th class="r">จำนวน</th><th>หน่วย</th><th class="r">ราคา (บาท)</th><th>สถานะ</th><th>สถานที่จัดเก็บ</th><th>จัดการ</th></tr></thead><tbody>'+
+ rows.map(function(a){var o=outQty(a.code);return '<tr><td class="num">'+esc(a.code)+'</td><td><b>'+esc(a.name)+'</b></td><td>'+esc(a.cat)+'</td><td class="r num">'+num(a.qty)+(o?'<div class="sub">คงเหลือ '+availQty(a)+'</div>':'')+'</td><td>'+esc(a.unit)+'</td><td class="r num">'+baht(a.price)+'</td><td>'+badge(effSt(a),STAT)+'</td><td>'+esc(a.location)+'</td><td><div class="acts"><button class="icon-btn" title="ดูรายละเอียด" aria-label="ดูรายละเอียด" data-act="asset-view" data-id="'+esc(a.code)+'">'+ic('eye')+'</button><button class="icon-btn" title="แก้ไข" aria-label="แก้ไข" data-act="asset-edit" data-id="'+esc(a.code)+'">'+ic('edit')+'</button><button class="icon-btn" title="ลบ" aria-label="ลบ" data-act="asset-del" data-id="'+esc(a.code)+'">'+ic('trash')+'</button></div></td></tr>'}).join('')+'</tbody></table></div>':empty('ไม่พบรายการที่ตรงกับเงื่อนไข'))};
+ACT['asset-add']=function(){openModal('เพิ่มครุภัณฑ์ใหม่',assetForm(null,'add'),{wide:1})};
+ACT['asset-edit']=function(t){openModal('แก้ไขข้อมูลครุภัณฑ์',assetForm(assetBy(t.dataset.id),'edit'),{wide:1})};
+ACT['asset-view']=function(t){var a=assetBy(t.dataset.id);if(!a)return;
+ var hist=DB.requests.filter(function(r){return r.assetCode===a.code}).slice(0,5);
+ openModal('รายละเอียดครุภัณฑ์','<dl class="kv"><dt>รหัสครุภัณฑ์</dt><dd class="num">'+esc(a.code)+'</dd><dt>ชื่อรายการ</dt><dd><b>'+esc(a.name)+'</b></dd><dt>หมวดหมู่</dt><dd>'+esc(a.cat)+'</dd><dt>จำนวน</dt><dd>'+num(a.qty)+' '+esc(a.unit)+' (คงเหลือ '+availQty(a)+')</dd><dt>ราคาต่อหน่วย</dt><dd>'+baht(a.price)+' บาท</dd><dt>มูลค่ารวม</dt><dd>'+baht(a.price*a.qty)+' บาท</dd><dt>สถานะ</dt><dd>'+badge(effSt(a),STAT)+'</dd><dt>สถานที่จัดเก็บ</dt><dd>'+esc(a.location)+'</dd><dt>วันที่ตรวจรับ</dt><dd>'+fmtD(a.recvDate)+' ('+esc(a.source||'จัดซื้อ')+')</dd></dl>'+
+ '<h4 style="margin:16px 0 6px">ประวัติการเบิก-ยืมล่าสุด</h4>'+(hist.length?hist.map(function(r){return '<div class="unit-row"><div>'+esc(r.userName)+' ×'+r.qty+'<div class="sub">'+fmtD(r.borrowDate)+' – '+fmtD(r.dueDate)+'</div></div>'+badge(r.status,REQS)+'</div>'}).join(''):'<p class="muted">ยังไม่มีประวัติ</p>'),{wide:1})};
+ACT['asset-del']=function(t){var a=assetBy(t.dataset.id);if(!a)return;
+ if(outQty(a.code)>0){toast('ลบไม่ได้: ครุภัณฑ์นี้ถูกยืมอยู่ กรุณารับคืนก่อน','err');return}
+ confirmBox({title:'ลบครุภัณฑ์ออกจากทะเบียน',msg:'ต้องการลบ <b>'+esc(a.name)+'</b> ('+esc(a.code)+') ใช่หรือไม่? การลบไม่สามารถย้อนกลับได้',ok:'ลบรายการ',danger:1,onOk:function(){
+  DB.requests.forEach(function(r){if(r.assetCode===a.code&&r.status==='pending'){r.status='rejected';r.note='ครุภัณฑ์ถูกลบออกจากทะเบียน';r.decidedAt=Date.now()}});
+  DB.assets=DB.assets.filter(function(x){return x.code!==a.code});addLog('ลบครุภัณฑ์ '+a.code+' '+a.name);save();toast('ลบรายการเรียบร้อย');refresh()}})};
+
+/* ---------- เบิก-จ่าย ยืม-คืน ---------- */
+function isOverdue(r){return r.status==='approved'&&r.dueDate<todayISO()}
+VIEWS.borrow=function(){var s=ST.borrow,c=function(k){return DB.requests.filter(function(r){return r.status===k}).length};
+ return ph('เบิก-จ่ายและยืม-คืนครุภัณฑ์','ตรวจสอบคำขอจากอาจารย์และบุคลากร อนุมัติ ไม่อนุมัติ และบันทึกการรับคืน')+
+ chips('st',[['','ทั้งหมด',DB.requests.length],['pending','รออนุมัติ',c('pending')],['approved','อนุมัติแล้ว/อยู่ระหว่างยืม',c('approved')],['returned','คืนแล้ว',c('returned')],['rejected','ไม่อนุมัติ',c('rejected')]],s.st)+
+ '<div class="filters"><input data-f="q" type="search" placeholder="ค้นหา ผู้ขอ / ครุภัณฑ์ / หน่วยงาน" value="'+esc(s.q||'')+'" aria-label="ค้นหา"></div><div id="tbl"></div>'};
+TBL.borrow=function(){var s=ST.borrow,q=(s.q||'').toLowerCase();
+ var rows=DB.requests.filter(function(r){return(!s.st||r.status===s.st)&&(!q||(r.userName+' '+r.assetName+' '+r.assetCode+' '+r.unitName).toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return b.createdAt-a.createdAt});
+ $('#tbl').innerHTML=rows.length?'<div class="tw"><table><thead><tr><th>ผู้ขอ</th><th>ครุภัณฑ์</th><th>ช่วงเวลายืม</th><th>เหตุผล</th><th>สถานะ</th><th>ดำเนินการ</th></tr></thead><tbody>'+rows.map(function(r){
+  var act=r.status==='pending'?'<button class="btn sm pri" data-act="req-approve" data-id="'+r.id+'">อนุมัติ</button><button class="btn sm dng" data-act="req-reject" data-id="'+r.id+'">ไม่อนุมัติ</button>':r.status==='approved'?'<button class="btn sm pri" data-act="req-return" data-id="'+r.id+'">บันทึกรับคืน</button>':'<span class="sub">'+(r.status==='returned'?'คืนเมื่อ '+fmtD(r.returnDate):'-')+'</span>';
+  return '<tr><td><b>'+esc(r.userName)+'</b><div class="sub">'+esc(r.unitName)+'</div></td><td>'+esc(r.assetName)+' ×'+r.qty+'<div class="sub num">'+esc(r.assetCode)+'</div></td><td class="num">'+fmtD(r.borrowDate)+' – '+fmtD(r.dueDate)+(isOverdue(r)?'<div><span class="badge tone-bad bad">เกินกำหนดคืน</span></div>':'')+'</td><td style="min-width:200px">'+esc(r.reason)+(r.note?'<div class="sub">หมายเหตุ: '+esc(r.note)+'</div>':'')+'</td><td>'+badge(r.status,REQS)+'</td><td><div class="acts">'+act+'</div></td></tr>'}).join('')+'</tbody></table></div>':empty('ไม่พบคำขอตามเงื่อนไข')};
+ACT['req-approve']=function(t){var r=DB.requests.find(function(x){return x.id===t.dataset.id});if(!r)return;
+ confirmBox({title:'อนุมัติคำขอเบิก-ยืม',msg:'อนุมัติให้ <b>'+esc(r.userName)+'</b> ยืม <b>'+esc(r.assetName)+'</b> จำนวน '+r.qty+' ?',ok:'อนุมัติ',onOk:function(){
+  var a=assetBy(r.assetCode);
+  if(!a){toast('ไม่พบครุภัณฑ์ในทะเบียน','err');return}
+  if(a.status!=='good'){toast('ครุภัณฑ์นี้ไม่พร้อมให้ยืม (สถานะ: '+STAT[a.status][0]+')','err');return}
+  if(r.qty>availQty(a)){toast('จำนวนคงเหลือไม่พอ (คงเหลือ '+availQty(a)+' '+a.unit+')','err');return}
+  r.status='approved';r.decidedAt=Date.now();r.decidedBy=ME.name;addLog('อนุมัติคำขอยืม '+r.assetName+' x'+r.qty+' ('+r.userName+')');save();toast('อนุมัติแล้ว คงเหลือ '+availQty(a)+' '+a.unit);refresh()}})};
+ACT['req-reject']=function(t){var r=DB.requests.find(function(x){return x.id===t.dataset.id});if(!r)return;
+ openModal('ไม่อนุมัติคำขอ','<div class="sum-box">'+esc(r.userName)+' ขอยืม <b>'+esc(r.assetName)+'</b> ×'+r.qty+'</div><form data-form="reject" data-id="'+r.id+'" novalidate>'+F.fld('เหตุผลที่ไม่อนุมัติ','reason',F.ta('reason','',{ph:'ระบุเหตุผล เพื่อให้ผู้ขอทราบ'}),{req:1})+'<div class="modal-f"><button type="button" class="btn" data-act="modal-close">ยกเลิก</button><button class="btn dng">ยืนยันไม่อนุมัติ</button></div></form>')};
+FORMS.reject=function(f){var v=fd(f),r=DB.requests.find(function(x){return x.id===f.dataset.id});if(showErr(f,v.reason.length<3?{reason:'กรุณาระบุเหตุผลอย่างน้อย 3 ตัวอักษร'}:{}))return;
+ r.status='rejected';r.note=v.reason;r.decidedAt=Date.now();r.decidedBy=ME.name;addLog('ไม่อนุมัติคำขอยืม '+r.assetName+' ('+r.userName+')');save();closeModal();toast('บันทึกการไม่อนุมัติแล้ว');refresh()};
+ACT['req-return']=function(t){var r=DB.requests.find(function(x){return x.id===t.dataset.id});if(!r)return;
+ openModal('บันทึกการรับคืนครุภัณฑ์','<div class="sum-box">'+esc(r.userName)+' คืน <b>'+esc(r.assetName)+'</b> ×'+r.qty+'<br><span class="sub">ยืมเมื่อ '+fmtD(r.borrowDate)+' กำหนดคืน '+fmtD(r.dueDate)+'</span></div><form data-form="return" data-id="'+r.id+'" novalidate class="form-grid">'+
+ F.fld('วันที่รับคืน','returnDate',F.in('returnDate',todayISO(),{type:'date',attr:'max="'+todayISO()+'"'}),{req:1})+F.fld('สภาพครุภัณฑ์ที่รับคืน','cond',F.sel('cond',[['ok','สภาพปกติ'],['broken','ชำรุด/เสียหาย']],'ok',{blank:false}),{req:1})+
+ '<div class="full">'+F.fld('หมายเหตุ','note',F.ta('note','',{rows:2,ph:'ถ้ามี'}))+'</div><div class="modal-f full"><button type="button" class="btn" data-act="modal-close">ยกเลิก</button><button class="btn pri">บันทึกการรับคืน</button></div></form>')};
+FORMS['return']=function(f){var v=fd(f),r=DB.requests.find(function(x){return x.id===f.dataset.id}),er={};
+ if(!v.returnDate)er.returnDate='กรุณาเลือกวันที่รับคืน';else if(v.returnDate<r.borrowDate)er.returnDate='วันที่รับคืนต้องไม่ก่อนวันที่ยืม';else if(v.returnDate>todayISO())er.returnDate='วันที่รับคืนต้องไม่เกินวันนี้';
+ if(showErr(f,er))return;
+ r.status='returned';r.returnDate=v.returnDate;r.returnedAt=Date.now();r.returnCond=v.cond;if(v.note)r.note=v.note;
+ var a=assetBy(r.assetCode);if(a&&v.cond==='broken'){a.status='broken'}
+ addLog('รับคืน '+r.assetName+' x'+r.qty+(v.cond==='broken'?' (ชำรุด)':''));save();closeModal();toast(v.cond==='broken'?'รับคืนแล้ว และปรับสถานะเป็น ชำรุด/รอจำหน่าย':'รับคืนเรียบร้อย คงเหลือในระบบอัปเดตแล้ว');refresh()};
+/* ---------- จัดการแจ้งซ่อม (พัสดุ) ---------- */
+VIEWS.repairs=function(){var s=ST.repairs,c=function(k){return DB.repairs.filter(function(r){return r.status===k}).length};
+ return ph('จัดการแจ้งซ่อมครุภัณฑ์','อัปเดตสถานะงานซ่อม รอดำเนินการ → กำลังซ่อม → ซ่อมเสร็จแล้ว (ผู้แจ้งเห็นสถานะทันที)')+
+ chips('st',[['','ทั้งหมด',DB.repairs.length],['pending','รอดำเนินการ',c('pending')],['inprogress','กำลังซ่อม',c('inprogress')],['done','ซ่อมเสร็จแล้ว',c('done')]],s.st)+'<div id="tbl"></div>'};
+TBL.repairs=function(){var s=ST.repairs,rows=DB.repairs.filter(function(r){return!s.st||r.status===s.st}).sort(function(a,b){return b.createdAt-a.createdAt});
+ $('#tbl').innerHTML=rows.length?'<div class="tw"><table><thead><tr><th>ครุภัณฑ์</th><th>อาการ</th><th>ผู้แจ้ง</th><th>วันที่แจ้ง</th><th>สถานะ</th><th>บันทึกช่าง</th><th>ดำเนินการ</th></tr></thead><tbody>'+rows.map(function(r){
+  var b=r.status==='pending'?'<button class="btn sm pri" data-act="rep-next" data-id="'+r.id+'">เริ่มซ่อม</button>':r.status==='inprogress'?'<button class="btn sm pri" data-act="rep-next" data-id="'+r.id+'">ซ่อมเสร็จแล้ว</button>':'<span class="sub">'+fmtD(isoDate(new Date(r.updatedAt)))+'</span>';
+  return '<tr><td><b>'+esc(r.assetName)+'</b><div class="sub num">'+esc(r.assetCode)+'</div></td><td style="min-width:200px">'+esc(r.symptom)+(r.urgency==='ด่วน'?' <span class="badge tone-bad bad">ด่วน</span>':'')+'</td><td>'+esc(r.userName)+'<div class="sub">'+esc(r.unitName)+'</div></td><td class="num">'+fmtD(isoDate(new Date(r.createdAt)))+'</td><td>'+badge(r.status,REPS)+'</td><td>'+esc(r.note||'-')+'</td><td><div class="acts">'+b+'</div></td></tr>'}).join('')+'</tbody></table></div>':empty('ไม่มีงานแจ้งซ่อม')};
+ACT['rep-next']=function(t){var r=DB.repairs.find(function(x){return x.id===t.dataset.id});if(!r)return;var nx=r.status==='pending'?'inprogress':'done';
+ openModal(nx==='done'?'บันทึกซ่อมเสร็จแล้ว':'เริ่มดำเนินการซ่อม','<div class="sum-box"><b>'+esc(r.assetName)+'</b><br>'+esc(r.symptom)+'</div><form data-form="repnext" data-id="'+r.id+'" novalidate>'+F.fld('บันทึกของช่าง / ผลการซ่อม','note',F.ta('note',r.note||'',{ph:nx==='done'?'เช่น เปลี่ยนอะไหล่ ทดสอบใช้งานปกติ':'เช่น ตรวจพบอาการ รออะไหล่'}),nx==='done'?{req:1}:{})+'<div class="modal-f"><button type="button" class="btn" data-act="modal-close">ยกเลิก</button><button class="btn pri">'+(nx==='done'?'ยืนยันซ่อมเสร็จ':'เริ่มซ่อม')+'</button></div></form>')};
+FORMS.repnext=function(f){var v=fd(f),r=DB.repairs.find(function(x){return x.id===f.dataset.id}),nx=r.status==='pending'?'inprogress':'done';
+ if(nx==='done'&&showErr(f,v.note?{}:{note:'กรุณาบันทึกผลการซ่อม'}))return;
+ r.status=nx;r.note=v.note;r.updatedAt=Date.now();var a=assetBy(r.assetCode),extra='';
+ if(nx==='done'&&a&&a.status==='broken'){a.status='good';extra=' และปรับสถานะครุภัณฑ์เป็น ใช้งานได้ดี'}
+ addLog('อัปเดตงานซ่อม '+r.assetName+' → '+REPS[nx][0]);save();closeModal();toast('อัปเดตสถานะเป็น "'+REPS[nx][0]+'"'+extra);refresh()};
+
+/* ---------- รับเข้าพัสดุใหม่ ---------- */
+VIEWS.intake=function(){return ph('รับเข้าพัสดุใหม่','บันทึกขึ้นทะเบียนครุภัณฑ์ที่จัดซื้อหรือได้รับมอบ ข้อมูลจะเข้าสู่ทะเบียนและ Dashboard ทันที')+'<div class="card" style="margin-bottom:18px">'+assetForm(null,'intake')+'</div><h3 style="margin-bottom:8px">รายการรับเข้าล่าสุด</h3><div id="tbl"></div>'};
+TBL.intake=function(){var rows=DB.assets.slice().sort(function(a,b){return a.recvDate<b.recvDate?1:a.recvDate>b.recvDate?-1:0}).slice(0,6);
+ $('#tbl').innerHTML='<div class="tw"><table><thead><tr><th>วันที่ตรวจรับ</th><th>รหัส</th><th>ชื่อรายการ</th><th class="r">จำนวน</th><th class="r">มูลค่ารวม (บาท)</th><th>สถานที่จัดเก็บ</th></tr></thead><tbody>'+rows.map(function(a){return '<tr><td class="num">'+fmtD(a.recvDate)+'</td><td class="num">'+esc(a.code)+'</td><td>'+esc(a.name)+'</td><td class="r num">'+num(a.qty)+' '+esc(a.unit)+'</td><td class="r num">'+baht(a.qty*a.price)+'</td><td>'+esc(a.location)+'</td></tr>'}).join('')+'</tbody></table></div>'};
+
+/* ---------- ตรวจนับสภาพประจำปี ---------- */
+VIEWS.inspect=function(){var s=ST.inspect;
+ return ph('ตรวจนับสภาพครุภัณฑ์ประจำปี','ปีงบประมาณ '+fiscalYear()+' · ติ๊กยืนยันการตรวจนับและปรับสถานะได้โดยตรง','<button class="btn" data-act="insp-all">'+ic('check',16)+' ตรวจนับทั้งหมดที่แสดง</button><button class="btn dng" data-act="insp-reset">เริ่มรอบตรวจใหม่</button>')+
+ '<div class="filters"><input data-f="q" type="search" placeholder="ค้นหา รหัส / ชื่อ / สถานที่" value="'+esc(s.q||'')+'" aria-label="ค้นหา">'+F.sel('cat',CATS,s.cat||'',{blank:'ทุกหมวดหมู่',attr:'data-f="cat"'})+F.sel('chk',[['no','ยังไม่ตรวจนับ'],['yes','ตรวจนับแล้ว']],s.chk||'',{blank:'ทุกรายการ',attr:'data-f="chk"'})+'</div><div id="tbl"></div>'};
+function inspRows(){var s=ST.inspect,q=(s.q||'').toLowerCase(),fy=fiscalYear();
+ return DB.assets.filter(function(a){var ck=a.inspectedFy===fy;return(!s.cat||a.cat===s.cat)&&(!s.chk||(s.chk==='yes')===ck)&&(!q||(a.code+' '+a.name+' '+a.location).toLowerCase().indexOf(q)>=0)})}
+TBL.inspect=function(){var fy=fiscalYear(),rows=inspRows(),done=DB.assets.filter(function(a){return a.inspectedFy===fy}).length,tot=DB.assets.length,pc=tot?Math.round(done*100/tot):0;
+ $('#tbl').innerHTML='<div class="card" style="margin-bottom:12px"><div class="flex justify-between flex-wrap gap-2" style="margin-bottom:6px"><b>ความคืบหน้าการตรวจนับ</b><span class="num">'+done+' / '+tot+' รายการ ('+pc+'%)</span></div><div class="prog" role="progressbar" aria-valuenow="'+pc+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pc+'%"></i></div></div>'+
+ (rows.length?'<div class="tw"><table><thead><tr><th>ตรวจแล้ว</th><th>รหัส</th><th>ชื่อรายการ</th><th>หมวดหมู่</th><th class="r">จำนวน</th><th>สถานที่จัดเก็บ</th><th>สถานะสภาพ</th><th>ตรวจเมื่อ</th></tr></thead><tbody>'+rows.map(function(a){var o=outQty(a.code)>0;
+  return '<tr><td><input type="checkbox" data-chg="insp-check" data-id="'+esc(a.code)+'" aria-label="ตรวจนับแล้ว '+esc(a.name)+'"'+(a.inspectedFy===fy?' checked':'')+'></td><td class="num">'+esc(a.code)+'</td><td><b>'+esc(a.name)+'</b></td><td>'+esc(a.cat)+'</td><td class="r num">'+num(a.qty)+' '+esc(a.unit)+'</td><td>'+esc(a.location)+'</td><td style="min-width:170px"><select data-chg="insp-status" data-id="'+esc(a.code)+'" '+(o?'disabled title="ถูกยืมอยู่ เปลี่ยนสถานะไม่ได้"':'')+' aria-label="สถานะ '+esc(a.name)+'">'+[['good','ใช้งานได้ดี'],['pending','รอการตรวจสภาพ'],['broken','ชำรุด-รอจำหน่าย']].map(function(x){return '<option value="'+x[0]+'"'+(a.status===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></td><td class="num">'+(a.inspectedFy===fy?fmtD(a.inspectedAt):'-')+'</td></tr>'}).join('')+'</tbody></table></div>':empty('ไม่พบรายการ'))};
+CHG['insp-check']=function(el){var a=assetBy(el.dataset.id);if(!a)return;a.inspectedFy=el.checked?fiscalYear():'';a.inspectedAt=el.checked?todayISO():'';addLog((el.checked?'ตรวจนับ ':'ยกเลิกตรวจนับ ')+a.code);save();TBL.inspect()};
+CHG['insp-status']=function(el){var a=assetBy(el.dataset.id);if(!a)return;a.status=el.value;a.inspectedFy=fiscalYear();a.inspectedAt=todayISO();addLog('ปรับสถานะ '+a.code+' เป็น '+STAT[a.status][0]);save();toast('ปรับสถานะ "'+a.name+'" เป็น '+STAT[a.status][0]);TBL.inspect()};
+ACT['insp-all']=function(){var rows=inspRows(),fy=fiscalYear();rows.forEach(function(a){a.inspectedFy=fy;a.inspectedAt=todayISO()});addLog('ตรวจนับทั้งหมดที่แสดง '+rows.length+' รายการ');save();toast('ทำเครื่องหมายตรวจนับแล้ว '+rows.length+' รายการ');TBL.inspect()};
+ACT['insp-reset']=function(){confirmBox({title:'เริ่มรอบตรวจนับใหม่',msg:'ล้างเครื่องหมาย “ตรวจนับแล้ว” ของทุกรายการ (สถานะสภาพครุภัณฑ์จะไม่ถูกเปลี่ยน)',ok:'เริ่มรอบใหม่',danger:1,onOk:function(){DB.assets.forEach(function(a){a.inspectedFy='';a.inspectedAt=''});addLog('เริ่มรอบตรวจนับใหม่');save();toast('เริ่มรอบตรวจนับใหม่แล้ว');TBL.inspect()}})};
+
+/* ---------- จำหน่ายครุภัณฑ์ ---------- */
+function waitingDisposal(){return DB.assets.filter(function(a){return a.status==='broken'})}
+VIEWS.disposal=function(){var w=waitingDisposal(),sel=ST.disposal.pick||'';
+ var opts=w.filter(function(a){return outQty(a.code)===0}).map(function(a){return [a.code,a.code+' · '+a.name+' ×'+a.qty]});
+ return ph('จำหน่ายครุภัณฑ์ / ตัดชำรุดออกจากทะเบียน','ดึงรายการสถานะ “ชำรุด/รอจำหน่าย” มาอัตโนมัติ ตามระเบียบพัสดุภาครัฐ')+
+ '<div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mb-4"><div class="card lg:col-span-3"><h3>รายการรอจำหน่าย ('+w.length+')</h3>'+(w.length?'<div class="tw"><table><thead><tr><th>รหัส</th><th>ชื่อรายการ</th><th class="r">จำนวน</th><th class="r">มูลค่า</th><th></th></tr></thead><tbody>'+w.map(function(a){var o=outQty(a.code)>0;return '<tr><td class="num">'+esc(a.code)+'</td><td>'+esc(a.name)+'<div class="sub">'+esc(a.location)+'</div></td><td class="r num">'+a.qty+' '+esc(a.unit)+'</td><td class="r num">'+baht(a.qty*a.price)+'</td><td>'+(o?'<span class="sub">ถูกยืมอยู่</span>':'<button class="btn sm" data-act="disp-pick" data-id="'+esc(a.code)+'">เลือก</button>')+'</td></tr>'}).join('')+'</tbody></table></div>':empty('ไม่มีรายการรอจำหน่าย'))+'</div>'+
+ '<div class="card lg:col-span-2"><h3>แบบฟอร์มดำเนินการจำหน่าย</h3><form data-form="disposal" novalidate class="form-grid" style="grid-template-columns:1fr">'+F.fld('ครุภัณฑ์ที่จำหน่าย','code',F.sel('code',opts,sel,{blank:'— เลือกรายการ —'}),{req:1})+F.fld('เลขที่เอกสาร','docNo',F.in('docNo','',{ph:'เช่น ที่ ศธ 0000/จ.001/2569'}),{req:1})+F.fld('วันที่ดำเนินการ','date',F.in('date',todayISO(),{type:'date',attr:'max="'+todayISO()+'"'}),{req:1})+F.fld('วิธีการจำหน่าย','method',F.sel('method',METHODS,''),{req:1})+F.fld('ผู้ซื้อ / หน่วยงานผู้รับ (ถ้ามี)','party',F.in('party',''))+F.fld('เหตุผลการจำหน่าย','reason',F.ta('reason','',{rows:2,ph:'เช่น ชำรุดเกินกว่าจะซ่อมแซม คุ้มค่าน้อยกว่าการซ่อม'}),{req:1})+'<button class="btn dng" style="justify-content:center">'+ic('trash',16)+' ดำเนินการจำหน่าย</button></form></div></div>'+
+ '<h3 style="margin-bottom:8px">ประวัติการจำหน่ายย้อนหลัง</h3><div id="tbl"></div>'};
+TBL.disposal=function(){var h=DB.disposals.slice().reverse();
+ $('#tbl').innerHTML=h.length?'<div class="tw"><table><thead><tr><th>วันที่</th><th>เลขที่เอกสาร</th><th>รหัส</th><th>รายการ</th><th class="r">จำนวน</th><th class="r">มูลค่า (บาท)</th><th>วิธีการ</th><th>เหตุผล</th></tr></thead><tbody>'+h.map(function(d){return '<tr><td class="num">'+fmtD(d.date)+'</td><td>'+esc(d.docNo)+'</td><td class="num">'+esc(d.code)+'</td><td>'+esc(d.name)+'</td><td class="r num">'+d.qty+' '+esc(d.unit)+'</td><td class="r num">'+baht(d.qty*d.price)+'</td><td>'+esc(d.method)+(d.party?'<div class="sub">'+esc(d.party)+'</div>':'')+'</td><td>'+esc(d.reason)+'</td></tr>'}).join('')+'</tbody></table></div>':empty('ยังไม่มีประวัติการจำหน่าย')};
+ACT['disp-pick']=function(t){ST.disposal.pick=t.dataset.id;var s=$('#f-code');if(s){s.value=t.dataset.id;s.focus()}};
+FORMS.disposal=function(f){var v=fd(f),er={},a=v.code?assetBy(v.code):null;
+ if(!a)er.code='กรุณาเลือกครุภัณฑ์ที่จะจำหน่าย';
+ if(!v.docNo)er.docNo='กรุณากรอกเลขที่เอกสาร';else if(DB.disposals.some(function(d){return d.docNo===v.docNo}))er.docNo='เลขที่เอกสารนี้ถูกใช้แล้ว';
+ if(!v.date)er.date='กรุณาเลือกวันที่';else if(v.date>todayISO())er.date='วันที่ต้องไม่เกินวันนี้';
+ if(!v.method)er.method='กรุณาเลือกวิธีการจำหน่าย';
+ if(!v.reason||v.reason.length<5)er.reason='กรุณาระบุเหตุผลอย่างน้อย 5 ตัวอักษร';
+ if(showErr(f,er))return;
+ confirmBox({title:'ยืนยันการจำหน่ายครุภัณฑ์',msg:'ตัด <b>'+esc(a.name)+'</b> ('+esc(a.code)+') จำนวน '+a.qty+' '+esc(a.unit)+' ออกจากทะเบียน โดยวิธี <b>'+esc(v.method)+'</b> ?',ok:'ยืนยันจำหน่าย',danger:1,onOk:function(){
+  DB.disposals.push({code:a.code,name:a.name,cat:a.cat,qty:a.qty,unit:a.unit,price:a.price,docNo:v.docNo,date:v.date,method:v.method,party:v.party||'',reason:v.reason,by:ME.name});
+  DB.requests.forEach(function(r){if(r.assetCode===a.code&&r.status==='pending'){r.status='rejected';r.note='ครุภัณฑ์ถูกจำหน่ายออกจากทะเบียน';r.decidedAt=Date.now()}});
+  DB.assets=DB.assets.filter(function(x){return x.code!==a.code});ST.disposal.pick='';addLog('จำหน่ายครุภัณฑ์ '+a.code+' '+a.name+' ('+v.method+')');save();toast('จำหน่ายครุภัณฑ์เรียบร้อย ตัดยอดออกจากทะเบียนแล้ว');refresh()}})};
+
+/* ---------- รายงานสรุป ---------- */
+VIEWS.reports=VIEWS['a-reports']=function(){
+ var keys=['good','borrowed','pending','broken'],rows=CATS.map(function(c){var r={cat:c,n:0,q:0,v:0,g:0,b:0,p:0,x:0};DB.assets.forEach(function(a){if(a.cat!==c)return;var o=outQty(a.code);r.n++;r.q+=a.qty;r.v+=a.qty*a.price;if(a.status==='good'){r.g+=a.qty-o;r.b+=o}else if(a.status==='pending')r.p+=a.qty;else r.x+=a.qty});return r}).filter(function(r){return r.n}),
+ T=rows.reduce(function(s,r){['n','q','v','g','b','p','x'].forEach(function(k){s[k]=(s[k]||0)+r[k]});return s},{}),
+ st=statusTotals(),val={good:0,borrowed:0,pending:0,broken:0};DB.assets.forEach(function(a){var o=outQty(a.code);if(a.status==='good'){val.good+=(a.qty-o)*a.price;val.borrowed+=o*a.price}else val[a.status]+=a.qty*a.price});
+ var head=unitBy('w1'),hp=head&&personBy(head.headId),dir=personBy(unitBy('f0').headId);
+ return ph('รายงานสรุปทะเบียนครุภัณฑ์','สรุปตามหมวดหมู่และสถานะ พร้อมสั่งพิมพ์เสนอผู้บริหาร','<button class="btn pri" data-act="print">'+ic('print',16)+' พิมพ์รายงาน</button>')+
+ '<div class="paper"><div class="paper-h"><h3>วิทยาลัยเทคนิคนครนายก</h3><h3>รายงานสรุปทะเบียนครุภัณฑ์งานพัสดุ</h3><p>ข้อมูล ณ วันที่ '+fmtD(todayISO())+' · ปีงบประมาณ '+fiscalYear()+'</p></div>'+
+ '<h4 style="margin-bottom:6px">1. สรุปตามหมวดหมู่และสถานะ</h4><div class="tw"><table><thead><tr><th>หมวดหมู่</th><th class="r">รายการ</th><th class="r">จำนวน</th><th class="r">ใช้งานได้ดี</th><th class="r">ถูกยืม</th><th class="r">รอตรวจสภาพ</th><th class="r">ชำรุด/รอจำหน่าย</th><th class="r">มูลค่ารวม (บาท)</th></tr></thead><tbody>'+
+ rows.map(function(r){return '<tr><td>'+esc(r.cat)+'</td><td class="r num">'+r.n+'</td><td class="r num">'+num(r.q)+'</td><td class="r num">'+num(r.g)+'</td><td class="r num">'+num(r.b)+'</td><td class="r num">'+num(r.p)+'</td><td class="r num">'+num(r.x)+'</td><td class="r num">'+baht(r.v)+'</td></tr>'}).join('')+
+ '<tr style="font-weight:700;background:var(--surface-2)"><td>รวมทั้งสิ้น</td><td class="r num">'+T.n+'</td><td class="r num">'+num(T.q)+'</td><td class="r num">'+num(T.g)+'</td><td class="r num">'+num(T.b)+'</td><td class="r num">'+num(T.p)+'</td><td class="r num">'+num(T.x)+'</td><td class="r num">'+baht(T.v)+'</td></tr></tbody></table></div>'+
+ '<h4 style="margin:18px 0 6px">2. สรุปตามสถานะการใช้งาน</h4><div class="tw"><table><thead><tr><th>สถานะ</th><th class="r">จำนวน (ชิ้น)</th><th class="r">มูลค่า (บาท)</th></tr></thead><tbody>'+keys.map(function(k){return '<tr><td>'+badge(k,STAT)+'</td><td class="r num">'+num(st[k])+'</td><td class="r num">'+baht(val[k])+'</td></tr>'}).join('')+'</tbody></table></div>'+
+ '<h4 style="margin:18px 0 6px">3. การจำหน่ายครุภัณฑ์ที่ผ่านมา</h4><p>จำหน่ายแล้ว '+DB.disposals.length+' รายการ มูลค่า '+baht(DB.disposals.reduce(function(s,d){return s+d.qty*d.price},0))+' บาท</p>'+
+ '<div class="sign"><div><br><br>(................................)<br>เจ้าหน้าที่พัสดุ<br>ผู้จัดทำรายงาน</div><div><br><br>('+esc(hp?hp.name:'................................')+')<br>หัวหน้างานพัสดุ</div><div><br><br>('+esc(dir?dir.name:'................................')+')<br>ผู้อำนวยการวิทยาลัยเทคนิคนครนายก</div></div>'+
+ '<p class="sub print-only" style="margin-top:24px;text-align:center">พิมพ์จากระบบบริหารจัดการครุภัณฑ์งานพัสดุ · พัฒนาโดย นายวรธวัช ธนูศร ทส.3/1 แผนกวิชาเทคโนโลยีสารสนเทศ</p></div>'};
+/* ---------- อาจารย์ / ห้องสมุด ---------- */
+VIEWS['u-request']=function(){var s=ST['u-request'];
+ return ph('ตรวจสอบรายการและยื่นคำขอเบิก-ยืมครุภัณฑ์','ค้นหาครุภัณฑ์ที่พร้อมใช้งาน แล้วกดยื่นคำขอ')+
+ '<div class="filters"><input data-f="q" type="search" placeholder="ค้นหาครุภัณฑ์ รหัส / ชื่อ / สถานที่" value="'+esc(s.q||'')+'" aria-label="ค้นหา">'+F.sel('cat',CATS,s.cat||'',{blank:'ทุกหมวดหมู่',attr:'data-f="cat"'})+'</div><div id="tbl"></div><h3 style="margin:22px 0 8px">คำขอของฉัน</h3><div id="tbl2"></div>'};
+TBL['u-request']=function(){var s=ST['u-request'],q=(s.q||'').toLowerCase();
+ var rows=DB.assets.filter(function(a){return a.status==='good'&&availQty(a)>0&&(!s.cat||a.cat===s.cat)&&(!q||(a.code+' '+a.name+' '+a.location).toLowerCase().indexOf(q)>=0)});
+ $('#tbl').innerHTML=rows.length?'<div class="tw"><table><thead><tr><th>รหัส</th><th>ชื่อรายการ</th><th>หมวดหมู่</th><th>สถานที่จัดเก็บ</th><th class="r">คงเหลือ</th><th></th></tr></thead><tbody>'+rows.map(function(a){return '<tr><td class="num">'+esc(a.code)+'</td><td><b>'+esc(a.name)+'</b></td><td>'+esc(a.cat)+'</td><td>'+esc(a.location)+'</td><td class="r num">'+availQty(a)+' / '+a.qty+' '+esc(a.unit)+'</td><td><button class="btn sm pri" data-act="req-new" data-id="'+esc(a.code)+'">ยื่นคำขอ</button></td></tr>'}).join('')+'</tbody></table></div>':empty('ไม่พบครุภัณฑ์ที่พร้อมให้ยืม');
+ var mine=DB.requests.filter(function(r){return r.userId===ME.id}).sort(function(a,b){return b.createdAt-a.createdAt});
+ $('#tbl2').innerHTML=mine.length?'<div class="tw"><table><thead><tr><th>ครุภัณฑ์</th><th>ช่วงเวลายืม</th><th>เหตุผล</th><th>สถานะ</th><th></th></tr></thead><tbody>'+mine.map(function(r){return '<tr><td>'+esc(r.assetName)+' ×'+r.qty+'</td><td class="num">'+fmtD(r.borrowDate)+' – '+fmtD(r.dueDate)+(isOverdue(r)?'<div><span class="badge tone-bad bad">เกินกำหนดคืน</span></div>':'')+'</td><td style="min-width:180px">'+esc(r.reason)+(r.note?'<div class="sub">เจ้าหน้าที่: '+esc(r.note)+'</div>':'')+'</td><td>'+badge(r.status,REQS)+'</td><td>'+(r.status==='pending'?'<button class="btn sm dng" data-act="req-cancel" data-id="'+r.id+'">ยกเลิกคำขอ</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>':empty('ยังไม่มีคำขอ')};
+ACT['req-new']=function(t){var a=assetBy(t.dataset.id);if(!a)return;
+ openModal('ยื่นคำขอเบิก-ยืม','<div class="sum-box"><b>'+esc(a.name)+'</b><br><span class="sub num">'+esc(a.code)+' · คงเหลือ '+availQty(a)+' '+esc(a.unit)+'</span></div><form data-form="request" data-code="'+esc(a.code)+'" novalidate class="form-grid">'+
+ F.fld('จำนวนที่ต้องการ','qty',F.in('qty',1,{type:'number',attr:'min="1" max="'+availQty(a)+'"'}),{req:1,hint:'ไม่เกิน '+availQty(a)+' '+esc(a.unit)})+'<div></div>'+
+ F.fld('วันที่ต้องการยืม','borrowDate',F.in('borrowDate',todayISO(),{type:'date',attr:'min="'+todayISO()+'"'}),{req:1})+F.fld('วันที่กำหนดคืน','dueDate',F.in('dueDate',addDays(7),{type:'date',attr:'min="'+todayISO()+'"'}),{req:1})+
+ '<div class="full">'+F.fld('เหตุผลการนำไปใช้งาน','reason',F.ta('reason','',{ph:'ระบุวัตถุประสงค์การใช้งาน'}),{req:1})+'</div><div class="modal-f full"><button type="button" class="btn" data-act="modal-close">ยกเลิก</button><button class="btn pri">'+ic('send',16)+' ส่งคำขอ</button></div></form>')};
+FORMS.request=function(f){var v=fd(f),a=assetBy(f.dataset.code),er={},q=Number(v.qty);
+ if(!a){toast('ไม่พบครุภัณฑ์นี้ในทะเบียน','err');return}
+ if(v.qty===''||!Number.isInteger(q)||q<1)er.qty='กรุณากรอกจำนวนเป็นจำนวนเต็มตั้งแต่ 1';else if(q>availQty(a))er.qty='ยืมเกินจำนวนคงเหลือไม่ได้ (คงเหลือ '+availQty(a)+' '+a.unit+')';
+ if(!v.borrowDate)er.borrowDate='กรุณาเลือกวันที่ต้องการยืม';else if(v.borrowDate<todayISO())er.borrowDate='วันที่ยืมต้องไม่ย้อนหลัง';
+ if(!v.dueDate)er.dueDate='กรุณาเลือกวันที่กำหนดคืน';else if(v.borrowDate&&v.dueDate<v.borrowDate)er.dueDate='วันที่กำหนดคืนต้องไม่ก่อนวันที่ยืม';
+ if(!v.reason||v.reason.length<5)er.reason='กรุณาระบุเหตุผลอย่างน้อย 5 ตัวอักษร';
+ if(showErr(f,er))return;
+ DB.requests.push({id:uid('q'),assetCode:a.code,assetName:a.name,userId:ME.id,userName:ME.name,unitName:unitName(ME.unitId),qty:q,borrowDate:v.borrowDate,dueDate:v.dueDate,reason:v.reason,status:'pending',createdAt:Date.now(),decidedAt:0,decidedBy:'',note:'',returnDate:'',returnedAt:0,returnCond:''});
+ addLog('ยื่นคำขอยืม '+a.name+' x'+q);save();closeModal();toast('ส่งคำขอเรียบร้อย รอเจ้าหน้าที่พัสดุอนุมัติ');refresh()};
+ACT['req-cancel']=function(t){var r=DB.requests.find(function(x){return x.id===t.dataset.id});if(!r)return;
+ confirmBox({title:'ยกเลิกคำขอ',msg:'ยกเลิกคำขอยืม <b>'+esc(r.assetName)+'</b> ใช่หรือไม่?',ok:'ยกเลิกคำขอ',danger:1,onOk:function(){DB.requests=DB.requests.filter(function(x){return x.id!==r.id});addLog('ยกเลิกคำขอยืม '+r.assetName);save();toast('ยกเลิกคำขอแล้ว');refresh()}})};
+VIEWS['u-repair']=function(){
+ return ph('แจ้งซ่อมครุภัณฑ์และติดตามสถานะ','เลือกครุภัณฑ์ที่พบปัญหา ระบุอาการ แล้วส่งเรื่องให้เจ้าหน้าที่พัสดุ')+
+ '<div class="card" style="margin-bottom:18px"><form data-form="repair" novalidate class="form-grid">'+F.fld('ครุภัณฑ์ที่ชำรุด','code',F.sel('code',DB.assets.map(function(a){return [a.code,a.code+' · '+a.name]}),''),{req:1,cls:'full'})+'<div class="full">'+F.fld('อาการชำรุดเสียหาย','symptom',F.ta('symptom','',{ph:'อธิบายอาการที่พบ เช่น เปิดเครื่องไม่ติด มีเสียงดังผิดปกติ'}),{req:1})+'</div>'+F.fld('ความเร่งด่วน','urgency',F.sel('urgency',['ปกติ','ด่วน'],'ปกติ',{blank:false}))+'<div class="full"><button class="btn pri">'+ic('wrench',16)+' ส่งเรื่องแจ้งซ่อม</button></div></form></div><h3 style="margin-bottom:8px">สถานะการซ่อมบำรุงของฉัน</h3><div id="tbl"></div>'};
+TBL['u-repair']=function(){var rows=DB.repairs.filter(function(r){return r.userId===ME.id}).sort(function(a,b){return b.createdAt-a.createdAt});
+ $('#tbl').innerHTML=rows.length?'<div class="tw"><table><thead><tr><th>ครุภัณฑ์</th><th>อาการ</th><th>วันที่แจ้ง</th><th>สถานะ</th><th>บันทึกจากช่าง</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td><b>'+esc(r.assetName)+'</b><div class="sub num">'+esc(r.assetCode)+'</div></td><td style="min-width:200px">'+esc(r.symptom)+'</td><td class="num">'+fmtD(isoDate(new Date(r.createdAt)))+'</td><td>'+badge(r.status,REPS)+'</td><td>'+esc(r.note||'-')+'</td></tr>'}).join('')+'</tbody></table></div>':empty('ยังไม่มีรายการแจ้งซ่อม')};
+FORMS.repair=function(f){var v=fd(f),er={},a=v.code?assetBy(v.code):null;
+ if(!a)er.code='กรุณาเลือกครุภัณฑ์ที่พบปัญหา';
+ if(!v.symptom||v.symptom.length<8)er.symptom='กรุณาระบุอาการอย่างน้อย 8 ตัวอักษร';
+ if(!er.code&&DB.repairs.some(function(r){return r.assetCode===a.code&&r.userId===ME.id&&r.status!=='done'}))er.code='คุณแจ้งซ่อมครุภัณฑ์นี้ไว้แล้ว และยังซ่อมไม่เสร็จ';
+ if(showErr(f,er))return;
+ DB.repairs.push({id:uid('r'),assetCode:a.code,assetName:a.name,userId:ME.id,userName:ME.name,unitName:unitName(ME.unitId),symptom:v.symptom,urgency:v.urgency,status:'pending',createdAt:Date.now(),updatedAt:Date.now(),note:''});
+ addLog('แจ้งซ่อม '+a.name);save();f.reset();toast('ส่งเรื่องแจ้งซ่อมเรียบร้อย');TBL['u-repair']()};
+
+/* ---------- Admin: ภาพรวมระบบ ---------- */
+VIEWS['a-dash']=function(){
+ var act=DB.users.filter(function(u){return u.active}).length,tl=DB.logs.filter(function(l){return isToday(l.ts)}).length;
+ return ph('ภาพรวมระบบ','ผู้ดูแลระบบดูแลผู้ใช้งานและโครงสร้างองค์กร ส่วนงานครุภัณฑ์ดำเนินการโดยเจ้าหน้าที่พัสดุ')+
+ '<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">'+statCard('ผู้ใช้งานทั้งหมด',num(DB.users.length),act+' บัญชีใช้งานอยู่','users','brand')+
+ statCard('ฝ่าย / งาน / แผนกวิชา',num(DB.units.length),DB.units.filter(function(u){return u.type==='ฝ่าย'}).length+' ฝ่าย · '+DB.units.filter(function(u){return u.type==='งาน'}).length+' งาน · '+DB.units.filter(function(u){return u.type==='แผนกวิชา'}).length+' แผนกวิชา','building','info')+
+ statCard('บุคลากรในทะเบียน',num(DB.people.length),'รวมหัวหน้าฝ่าย งาน และแผนกวิชา','contact','good')+statCard('กิจกรรมวันนี้',num(tl),'จากบันทึกการใช้งานระบบ','history','warn')+'</div>'+
+ '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4"><div class="card"><h3>ผู้ใช้งานแยกตามบทบาท</h3><div class="chart-box"><canvas id="c-roles" role="img" aria-label="กราฟผู้ใช้งานตามบทบาท"></canvas></div></div><div class="card"><h3>บุคลากรแยกตามฝ่าย</h3><div class="chart-box"><canvas id="c-ppl" role="img" aria-label="กราฟบุคลากรตามฝ่าย"></canvas></div></div></div>'+
+ '<div class="card"><h3>กิจกรรมล่าสุด</h3>'+DB.logs.slice(0,8).map(function(l){return '<div class="unit-row"><div>'+esc(l.text)+'<div class="sub">'+esc(l.user)+'</div></div><span class="sub num">'+fmtT(l.ts)+'</span></div>'}).join('')+'</div>'};
+AFTER['a-dash']=function(){var rk=['admin','staff','teacher','library'];
+ mkChart('c-roles',{type:'doughnut',data:{labels:rk.map(function(k){return ROLES[k]}),datasets:[{data:rk.map(function(k){return DB.users.filter(function(u){return u.role===k}).length}),backgroundColor:['--bad','--info','--good','--warn'].map(cv),borderColor:cv('--surface'),borderWidth:2}]},options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom'}}}});
+ var tops=DB.units.filter(function(u){return u.type==='ฝ่าย'}),cnt=tops.map(function(f){return DB.people.filter(function(p){var u=unitBy(p.unitId);return u&&(u.id===f.id||u.parent===f.id)}).length});
+ mkChart('c-ppl',{type:'bar',data:{labels:tops.map(function(f){return f.name}),datasets:[{label:'คน',data:cnt,backgroundColor:cv('--brand'),borderRadius:4}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{precision:0}},y:{grid:{display:false}}}}})};
+/* ---------- Admin: ผู้ใช้งาน ---------- */
+VIEWS['a-users']=function(){var s=ST['a-users'];
+ return ph('จัดการผู้ใช้งาน','เพิ่ม แก้ไข กำหนดบทบาท ระงับบัญชี หรือลบผู้ใช้งาน','<button class="btn pri" data-act="user-add">'+ic('plus',16)+' เพิ่มผู้ใช้งาน</button>')+
+ '<div class="filters"><input data-f="q" type="search" placeholder="ค้นหา ชื่อ / อีเมล" value="'+esc(s.q||'')+'" aria-label="ค้นหา">'+F.sel('role',Object.keys(ROLES).map(function(k){return [k,ROLES[k]]}),s.role||'',{blank:'ทุกบทบาท',attr:'data-f="role"'})+'</div><div id="tbl"></div>'};
+TBL['a-users']=function(){var s=ST['a-users'],q=(s.q||'').toLowerCase();
+ var rows=DB.users.filter(function(u){return(!s.role||u.role===s.role)&&(!q||(u.name+' '+u.email).toLowerCase().indexOf(q)>=0)});
+ $('#tbl').innerHTML=rows.length?'<div class="tw"><table><thead><tr><th>ชื่อ-สกุล</th><th>บทบาท</th><th>หน่วยงาน</th><th>ตำแหน่ง</th><th>สถานะบัญชี</th><th>จัดการ</th></tr></thead><tbody>'+rows.map(function(u){return '<tr><td><b>'+esc(u.name)+'</b>'+(u.id===ME.id?' <span class="badge mute">คุณ</span>':'')+'<div class="sub">'+esc(u.email)+'</div></td><td>'+esc(ROLES[u.role])+'</td><td>'+esc(unitName(u.unitId))+'</td><td>'+esc(u.position||'-')+'</td><td>'+badge(u.active?'on':'off',{on:['ใช้งาน','good'],off:['ระงับ','bad']})+'</td><td><div class="acts"><button class="icon-btn" title="แก้ไข" aria-label="แก้ไข" data-act="user-edit" data-id="'+u.id+'">'+ic('edit')+'</button><button class="icon-btn" title="ลบ" aria-label="ลบ" data-act="user-del" data-id="'+u.id+'">'+ic('trash')+'</button></div></td></tr>'}).join('')+'</tbody></table></div>':empty('ไม่พบผู้ใช้งาน')};
+function userForm(u){u=u||{};var ed=!!u.id;
+ return '<form data-form="user" data-id="'+esc(u.id||'')+'" novalidate class="form-grid">'+F.fld('ชื่อ-สกุล','name',F.in('name',u.name||''),{req:1,cls:'full'})+F.fld('อีเมล','email',F.in('email',u.email||'',{type:'email'}),{req:1})+F.fld(ed?'รหัสผ่านใหม่':'รหัสผ่าน','password',F.in('password','',{type:'password',ph:ed?'เว้นว่างหากไม่เปลี่ยน':'อย่างน้อย 6 ตัวอักษร'}),ed?{}:{req:1})+
+ F.fld('บทบาท','role',F.sel('role',Object.keys(ROLES).map(function(k){return [k,ROLES[k]]}),u.role||'teacher',{blank:false}),{req:1})+F.fld('สังกัด','unitId',F.sel('unitId',DB.units.map(function(x){return [x.id,x.type+x.name]}),u.unitId||''),{req:1})+F.fld('ตำแหน่ง','position',F.in('position',u.position||''))+
+ F.fld('สถานะบัญชี','active',F.sel('active',[['1','ใช้งาน'],['0','ระงับ']],u.active===false?'0':'1',{blank:false}))+'<div class="modal-f full"><button type="button" class="btn" data-act="modal-close">ยกเลิก</button><button class="btn pri">บันทึก</button></div></form>'}
+ACT['user-add']=function(){openModal('เพิ่มผู้ใช้งาน',userForm(),{wide:1})};
+ACT['user-edit']=function(t){openModal('แก้ไขผู้ใช้งาน',userForm(DB.users.find(function(u){return u.id===t.dataset.id})),{wide:1})};
+function activeAdmins(ex){return DB.users.filter(function(u){return u.role==='admin'&&u.active&&u.id!==ex}).length}
+FORMS.user=function(f){var v=fd(f),id=f.dataset.id,ed=!!id,er={},u=ed?DB.users.find(function(x){return x.id===id}):null;
+ if(!v.name||v.name.length<3)er.name='กรุณากรอกชื่อ-สกุล';
+ if(!v.email)er.email='กรุณากรอกอีเมล';else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))er.email='รูปแบบอีเมลไม่ถูกต้อง';else if(DB.users.some(function(x){return x.id!==id&&x.email.toLowerCase()===v.email.toLowerCase()}))er.email='อีเมลนี้มีอยู่ในระบบแล้ว';
+ if((!ed||v.password)&&(v.password||'').length<6)er.password='รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+ if(!v.unitId)er.unitId='กรุณาเลือกสังกัด';
+ var act=v.active==='1';
+ if(ed&&u.id===ME.id&&(v.role!==u.role||!act))er.role='ไม่สามารถเปลี่ยนบทบาทหรือระงับบัญชีของตนเองได้';
+ else if(ed&&u.role==='admin'&&(v.role!=='admin'||!act)&&activeAdmins(u.id)===0)er.role='ต้องมีผู้ดูแลระบบที่ใช้งานอยู่อย่างน้อย 1 บัญชี';
+ if(showErr(f,er))return;
+ if(ed){u.name=v.name;u.email=v.email;u.role=v.role;u.unitId=v.unitId;u.position=v.position;u.active=act;if(v.password)u.password=v.password;addLog('แก้ไขผู้ใช้งาน '+u.email)}
+ else{DB.users.push({id:uid('u'),name:v.name,email:v.email,password:v.password,role:v.role,unitId:v.unitId,position:v.position||ROLES[v.role],phone:'',active:act});addLog('เพิ่มผู้ใช้งาน '+v.email)}
+ save();closeModal();toast('บันทึกข้อมูลผู้ใช้งานเรียบร้อย');refresh()};
+ACT['user-del']=function(t){var u=DB.users.find(function(x){return x.id===t.dataset.id});if(!u)return;
+ if(u.id===ME.id){toast('ไม่สามารถลบบัญชีของตนเองได้','err');return}
+ if(u.role==='admin'&&activeAdmins(u.id)===0){toast('ต้องมีผู้ดูแลระบบอย่างน้อย 1 บัญชี','err');return}
+ confirmBox({title:'ลบผู้ใช้งาน',msg:'ต้องการลบบัญชี <b>'+esc(u.name)+'</b> ('+esc(u.email)+') ใช่หรือไม่?',ok:'ลบบัญชี',danger:1,onOk:function(){DB.users=DB.users.filter(function(x){return x.id!==u.id});addLog('ลบผู้ใช้งาน '+u.email);save();toast('ลบผู้ใช้งานแล้ว');refresh()}})};
+
+/* ---------- Admin: ฝ่ายและแผนกวิชา ---------- */
+VIEWS['a-units']=function(){
+ var tops=DB.units.filter(function(u){return u.type==='ฝ่าย'});
+ return ph('ฝ่าย งาน และแผนกวิชา','โครงสร้างหน่วยงานและผู้รับผิดชอบ (หัวหน้าฝ่าย หัวหน้างาน และหัวหน้าแผนกวิชา)','<button class="btn pri" data-act="unit-add">'+ic('plus',16)+' เพิ่มหน่วยงาน</button>')+
+ '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">'+tops.map(function(f){
+  var hp=personBy(f.headId),subs=DB.units.filter(function(u){return u.parent===f.id});
+  return '<div class="card"><div class="org-head"><div><span class="badge tone-info info" style="margin-bottom:4px">ฝ่าย</span><h3 style="margin:0">'+esc(f.name)+'</h3><div class="sub">หัวหน้าฝ่าย: <b>'+esc(hp?hp.name:'ยังไม่ระบุ')+'</b>'+(hp&&hp.phone?' ('+esc(hp.phone)+')':'')+'</div></div>'+
+  '<div class="acts"><button class="icon-btn" title="แก้ไข" aria-label="แก้ไข" data-act="unit-edit" data-id="'+f.id+'">'+ic('edit')+'</button><button class="icon-btn" title="ลบ" aria-label="ลบ" data-act="unit-del" data-id="'+f.id+'">'+ic('trash')+'</button></div></div>'+
+  (subs.length?subs.map(function(sub){
+   var sh=personBy(sub.headId),cnt=DB.people.filter(function(p){return p.unitId===sub.id}).length;
+   return '<div class="unit-row"><div><b>'+esc(sub.type+sub.name)+'</b><div class="sub">หัวหน้า'+esc(sub.type)+': '+esc(sh?sh.name:'ยังไม่ระบุ')+' · บุคลากร '+cnt+' คน</div></div>'+
+   '<div class="acts"><button class="icon-btn" title="แก้ไข" aria-label="แก้ไข" data-act="unit-edit" data-id="'+sub.id+'">'+ic('edit')+'</button><button class="icon-btn" title="ลบ" aria-label="ลบ" data-act="unit-del" data-id="'+sub.id+'">'+ic('trash')+'</button></div></div>';
+  }).join(''):'<p class="muted">ยังไม่มีงานหรือแผนกวิชาในสังกัด</p>')+'</div>';
+ }).join('')+'</div>';
+};
+function unitForm(u){
+ u=u||{};var ed=!!u.id,tops=DB.units.filter(function(x){return x.type==='ฝ่าย'&&x.id!==u.id});
+ var pOpts=DB.people.map(function(p){return [p.id,p.name+' ('+unitName(p.unitId)+')']});
+ return '<form data-form="unit" data-id="'+esc(u.id||'')+'" novalidate class="form-grid">'+
+ F.fld('ประเภทหน่วยงาน','type',F.sel('type',['ฝ่าย','งาน','แผนกวิชา'],u.type||'แผนกวิชา',{blank:false,attr:'data-chg="unit-type"'}),{req:1})+
+ F.fld('ชื่อหน่วยงาน','name',F.in('name',u.name||'',{ph:'เช่น เทคโนโลยีสารสนเทศ / งานพัสดุ'}),{req:1})+
+ '<div class="full" id="unit-par-box"'+(u.type==='ฝ่าย'?' hidden':'')+'>'+F.fld('สังกัดฝ่าย','parent',F.sel('parent',tops.map(function(x){return [x.id,x.name]}),u.parent||(tops[0]?tops[0].id:'')),{req:1})+'</div>'+
+ F.fld('หัวหน้าหน่วยงาน','headId',F.sel('headId',pOpts,u.headId||'',{blank:'— ยังไม่ระบุ —'}),{cls:'full'})+
+ '<div class="modal-f full"><button type="button" class="btn" data-act="modal-close">ยกเลิก</button><button class="btn pri">บันทึก</button></div></form>';
+}
+CHG['unit-type']=function(el){var b=$('#unit-par-box');if(b)b.hidden=el.value==='ฝ่าย'};
+ACT['unit-add']=function(){openModal('เพิ่มฝ่าย / งาน / แผนกวิชา',unitForm())};
+ACT['unit-edit']=function(t){openModal('แก้ไขข้อมูลหน่วยงาน',unitForm(unitBy(t.dataset.id)))};
+FORMS.unit=function(f){
+ var v=fd(f),id=f.dataset.id,ed=!!id,er={};
+ if(!v.name||v.name.length<2)er.name='กรุณากรอกชื่อหน่วยงาน';
+ if(v.type!=='ฝ่าย'&&!v.parent)er.parent='กรุณาเลือกฝ่ายที่สังกัด';
+ if(showErr(f,er))return;
+ var par=v.type==='ฝ่าย'?'':v.parent;
+ if(ed){var u=unitBy(id);u.type=v.type;u.name=v.name;u.parent=par;u.headId=v.headId||'';addLog('แก้ไขหน่วยงาน '+u.type+u.name)}
+ else{DB.units.push({id:uid('u'),type:v.type,name:v.name,parent:par,headId:v.headId||''});addLog('เพิ่มหน่วยงาน '+v.type+v.name)}
+ save();closeModal();toast('บันทึกข้อมูลหน่วยงานเรียบร้อย');refresh();
+};
+ACT['unit-del']=function(t){
+ var u=unitBy(t.dataset.id);if(!u)return;
+ if(DB.units.some(function(x){return x.parent===u.id})){toast('ลบไม่ได้: ยังมีงานหรือแผนกวิชาอยู่ในฝ่ายนี้','err');return}
+ if(DB.people.some(function(p){return p.unitId===u.id})||DB.users.some(function(x){return x.unitId===u.id})){toast('ลบไม่ได้: ยังมีบุคลากรหรือผู้ใช้งานสังกัดหน่วยงานนี้','err');return}
+ confirmBox({title:'ลบหน่วยงาน',msg:'ต้องการลบ <b>'+esc(u.type+u.name)+'</b> ใช่หรือไม่?',ok:'ลบหน่วยงาน',danger:1,onOk:function(){
+  DB.units=DB.units.filter(function(x){return x.id!==u.id});addLog('ลบหน่วยงาน '+u.type+u.name);save();toast('ลบหน่วยงานแล้ว');refresh();
+ }});
+};
+
+/* ---------- Admin: บุคลากรและหัวหน้าแผนก ---------- */
+VIEWS['a-people']=function(){
+ var s=ST['a-people'],uOpts=DB.units.map(function(u){return [u.id,u.type+u.name]});
+ return ph('บุคลากรและหัวหน้าแผนกวิชา','รายชื่อผู้บริหาร หัวหน้าฝ่าย หัวหน้างาน หัวหน้าแผนกวิชา และอาจารย์','<button class="btn pri" data-act="ppl-add">'+ic('plus',16)+' เพิ่มบุคลากร</button>')+
+ '<div class="filters"><input data-f="q" type="search" placeholder="ค้นหา ชื่อ / ตำแหน่ง / เบอร์โทร" value="'+esc(s.q||'')+'" aria-label="ค้นหา">'+F.sel('unit',uOpts,s.unit||'',{blank:'ทุกหน่วยงาน',attr:'data-f="unit"'})+F.sel('head',[['1','เฉพาะตำแหน่งหัวหน้า']],s.head||'',{blank:'ทุกระดับตำแหน่ง',attr:'data-f="head"'})+'</div><div id="tbl"></div>';
+};
+TBL['a-people']=function(){
+ var s=ST['a-people'],q=(s.q||'').toLowerCase();
+ var rows=DB.people.filter(function(p){
+  var tags=headTags(p.id);
+  return(!s.unit||p.unitId===s.unit)&&(!s.head||tags.length>0)&&(!q||(p.name+' '+p.position+' '+p.phone+' '+unitName(p.unitId)).toLowerCase().indexOf(q)>=0);
+ });
+ $('#tbl').innerHTML=rows.length?'<div class="tw"><table><thead><tr><th>ชื่อ-สกุล</th><th>ตำแหน่ง</th><th>สังกัด</th><th>บทบาทบริหาร</th><th>ติดต่อ</th><th>จัดการ</th></tr></thead><tbody>'+rows.map(function(p){
+  var tags=headTags(p.id);
+  return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(p.position||'-')+'</td><td>'+esc(unitName(p.unitId))+'</td><td>'+(tags.length?tags.map(function(tg){return '<span class="badge tone-good good">'+esc(tg)+'</span>'}).join(' '):'<span class="sub">-</span>')+'</td><td class="num">'+esc(p.phone||'-')+(p.email?'<div class="sub">'+esc(p.email)+'</div>':'')+'</td><td><div class="acts"><button class="icon-btn" title="แก้ไข" aria-label="แก้ไข" data-act="ppl-edit" data-id="'+p.id+'">'+ic('edit')+'</button><button class="icon-btn" title="ลบ" aria-label="ลบ" data-act="ppl-del" data-id="'+p.id+'">'+ic('trash')+'</button></div></td></tr>';
+ }).join('')+'</tbody></table></div>':empty('ไม่พบข้อมูลบุคลากร');
+};
+function pplForm(p){
+ p=p||{};var uOpts=DB.units.map(function(u){return [u.id,u.type+u.name]});
+ return '<form data-form="ppl" data-id="'+esc(p.id||'')+'" novalidate class="form-grid">'+
+ F.fld('ชื่อ-สกุล','name',F.in('name',p.name||'',{ph:'เช่น นายสมชาย ใจดี'}),{req:1,cls:'full'})+
+ F.fld('ตำแหน่ง','position',F.in('position',p.position||'',{ph:'เช่น หัวหน้าแผนกวิชา / อาจารย์'}),{req:1})+
+ F.fld('สังกัดหน่วยงาน','unitId',F.sel('unitId',uOpts,p.unitId||''),{req:1})+
+ F.fld('เบอร์โทรศัพท์ / เบอร์ภายใน','phone',F.in('phone',p.phone||'',{ph:'เช่น ต่อ 208'}))+
+ F.fld('อีเมล','email',F.in('email',p.email||'',{type:'email',ph:'name@nyc.ac.th'}))+
+ '<div class="modal-f full"><button type="button" class="btn" data-act="modal-close">ยกเลิก</button><button class="btn pri">บันทึก</button></div></form>';
+}
+ACT['ppl-add']=function(){openModal('เพิ่มข้อมูลบุคลากร',pplForm())};
+ACT['ppl-edit']=function(t){openModal('แก้ไขข้อมูลบุคลากร',pplForm(personBy(t.dataset.id)))};
+FORMS.ppl=function(f){
+ var v=fd(f),id=f.dataset.id,ed=!!id,er={};
+ if(!v.name||v.name.length<3)er.name='กรุณากรอกชื่อ-สกุล';
+ if(!v.position)er.position='กรุณากรอกตำแหน่ง';
+ if(!v.unitId)er.unitId='กรุณาเลือกสังกัดหน่วยงาน';
+ if(v.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))er.email='รูปแบบอีเมลไม่ถูกต้อง';
+ if(showErr(f,er))return;
+ if(ed){var p=personBy(id);p.name=v.name;p.position=v.position;p.unitId=v.unitId;p.phone=v.phone;p.email=v.email;addLog('แก้ไขข้อมูลบุคลากร '+p.name)}
+ else{DB.people.push({id:uid('p'),name:v.name,position:v.position,unitId:v.unitId,phone:v.phone,email:v.email});addLog('เพิ่มบุคลากร '+v.name)}
+ save();closeModal();toast('บันทึกข้อมูลบุคลากรเรียบร้อย');refresh();
+};
+ACT['ppl-del']=function(t){
+ var p=personBy(t.dataset.id);if(!p)return;
+ confirmBox({title:'ลบข้อมูลบุคลากร',msg:'ต้องการลบ <b>'+esc(p.name)+'</b> ออกจากทะเบียนบุคลากรใช่หรือไม่?',ok:'ลบข้อมูล',danger:1,onOk:function(){
+  DB.units.forEach(function(u){if(u.headId===p.id)u.headId=''});
+  DB.people=DB.people.filter(function(x){return x.id!==p.id});
+  addLog('ลบข้อมูลบุคลากร '+p.name);save();toast('ลบข้อมูลบุคลากรแล้ว');refresh();
+ }});
+};
+
+/* ---------- Admin: บันทึกการใช้งานระบบ ---------- */
+VIEWS['a-log']=function(){
+ var s=ST['a-log'];
+ return ph('บันทึกการใช้งานระบบ (Audit Log)','ประวัติการเข้าสู่ระบบและการเปลี่ยนแปลงข้อมูลทั้งหมด','<button class="btn dng" data-act="log-clear">'+ic('trash',16)+' ล้างบันทึกเก่า</button>')+
+ '<div class="filters"><input data-f="q" type="search" placeholder="ค้นหา กิจกรรม / ผู้ใช้งาน" value="'+esc(s.q||'')+'" aria-label="ค้นหา">'+F.sel('role',Object.keys(ROLES).map(function(k){return [k,ROLES[k]]}),s.role||'',{blank:'ทุกบทบาท',attr:'data-f="role"'})+'</div><div id="tbl"></div>';
+};
+TBL['a-log']=function(){
+ var s=ST['a-log'],q=(s.q||'').toLowerCase();
+ var rows=DB.logs.filter(function(l){return(!s.role||l.role===s.role)&&(!q||(l.text+' '+l.user).toLowerCase().indexOf(q)>=0)});
+ $('#tbl').innerHTML=rows.length?'<div class="tw"><table><thead><tr><th>วัน-เวลา</th><th>ผู้ใช้งาน</th><th>บทบาท</th><th>รายละเอียดกิจกรรม</th></tr></thead><tbody>'+rows.map(function(l){
+  return '<tr><td class="num" style="white-space:nowrap">'+fmtT(l.ts)+'</td><td><b>'+esc(l.user)+'</b></td><td>'+esc(ROLES[l.role]||'-')+'</td><td>'+esc(l.text)+'</td></tr>';
+ }).join('')+'</tbody></table></div>':empty('ไม่พบบันทึกการใช้งาน');
+};
+ACT['log-clear']=function(){
+ confirmBox({title:'ล้างบันทึกการใช้งาน',msg:'ต้องการล้างประวัติการใช้งานระบบทั้งหมดใช่หรือไม่?',ok:'ล้างบันทึก',danger:1,onOk:function(){
+  DB.logs=[];addLog('ล้างบันทึกการใช้งานระบบ');save();toast('ล้างบันทึกเรียบร้อย');refresh();
+ }});
+};
+
+/* ---------- Admin: ตั้งค่าระบบ ---------- */
+VIEWS['a-settings']=function(){
+ var th='auto';try{th=localStorage.getItem('nyc_theme')||'auto'}catch(e){}
+ return ph('ตั้งค่าระบบและสำรองข้อมูล','จัดการธีมการแสดงผล สำรองหรือกู้คืนฐานข้อมูล JSON และรีเซ็ตข้อมูลตัวอย่าง')+
+ '<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">'+
+ '<div class="card"><h3>การแสดงผล (Theme)</h3><p class="muted" style="margin-bottom:12px">เลือกรูปแบบสีหน้าจอให้เหมาะกับสภาพแสงในการทำงาน</p>'+
+ '<div class="chips" style="margin:0"><button class="chip'+(th==='auto'?' on':'')+'" data-act="theme" data-v="auto">ตามระบบเครื่อง</button><button class="chip'+(th==='light'?' on':'')+'" data-act="theme" data-v="light">โหมดสว่าง (Light)</button><button class="chip'+(th==='dark'?' on':'')+'" data-act="theme" data-v="dark">โหมดมืด (Dark)</button></div></div>'+
+ '<div class="card"><h3>ข้อมูลระบบและรหัสยืนยันสิทธิ์</h3><dl class="kv"><dt>รหัสยืนยันสิทธิ์เจ้าหน้าที่</dt><dd><code style="font-weight:700">'+esc(SIGNUP_CODE)+'</code> <span class="sub">(ใช้เมื่อสมัครสมาชิกบทบาทพัสดุ/Admin)</span></dd><dt>จำนวนรายการครุภัณฑ์</dt><dd>'+num(DB.assets.length)+' รายการ</dd><dt>ผู้ใช้งานในระบบ</dt><dd>'+num(DB.users.length)+' บัญชี</dd></dl></div>'+
+ '<div class="card lg:col-span-2"><h3>สำรองข้อมูลและรีเซ็ตระบบ</h3><p class="muted" style="margin-bottom:12px">ส่งออกข้อมูลทั้งหมดเป็นไฟล์ JSON เพื่อสำรองไว้ หรือนำเข้าไฟล์สำรองเพื่อกู้คืนข้อมูล</p>'+
+ '<div class="acts" style="gap:10px"><button class="btn pri" data-act="db-export">'+ic('file',16)+' ส่งออกข้อมูลสำรอง (.json)</button><label class="btn" style="cursor:pointer">'+ic('plus',16)+' นำเข้าไฟล์สำรอง (.json)<input type="file" accept=".json,application/json" data-chg="db-import" hidden></label><button class="btn dng" data-act="db-reset">'+ic('history',16)+' รีเซ็ตเป็นข้อมูลตัวอย่างเริ่มต้น</button></div></div></div>';
+};
+ACT.theme=function(t){
+ var v=t.dataset.v;try{localStorage.setItem('nyc_theme',v)}catch(e){}
+ applyTheme(v);toast('เปลี่ยนธีมการแสดงผลแล้ว');refresh();
+};
+function applyTheme(v){
+ if(v==='light'||v==='dark')document.documentElement.setAttribute('data-theme',v);
+ else document.documentElement.removeAttribute('data-theme');
+}
+ACT['db-export']=function(){
+ var blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nyc_supply_backup_'+todayISO()+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+ addLog('ส่งออกไฟล์สำรองข้อมูล');save();toast('ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อย');
+};
+CHG['db-import']=function(el){
+ var file=el.files&&el.files[0];if(!file)return;
+ var reader=new FileReader();
+ reader.onload=function(){
+  try{
+   var data=JSON.parse(reader.result);
+   if(!data||!Array.isArray(data.assets)||!Array.isArray(data.users)||!Array.isArray(data.units)){toast('ไฟล์สำรองไม่ถูกต้อง','err');return}
+   DB=data;DB.logs=DB.logs||[];DB.disposals=DB.disposals||[];DB.repairs=DB.repairs||[];DB.requests=DB.requests||[];DB.people=DB.people||[];
+   addLog('นำเข้าข้อมูลสำรองจากไฟล์');save();toast('นำเข้าข้อมูลสำรองเรียบร้อย');refresh();
+  }catch(e){toast('อ่านไฟล์ JSON ไม่สำเร็จ','err')}
+ };
+ reader.readAsText(file);
+};
+ACT['db-reset']=function(){
+ confirmBox({title:'รีเซ็ตข้อมูลเริ่มต้น',msg:'ข้อมูลที่เพิ่มหรือแก้ไขทั้งหมดจะถูกล้างและกลับสู่ข้อมูลตัวอย่างเริ่มต้น ใช่หรือไม่?',ok:'รีเซ็ตข้อมูล',danger:1,onOk:function(){
+  DB=seed();addLog('รีเซ็ตข้อมูลระบบเป็นค่าเริ่มต้น');save();toast('รีเซ็ตข้อมูลเรียบร้อยแล้ว');refresh();
+ }});
+};
+
+/* ---------- Global Event Listeners & Boot ---------- */
+document.addEventListener('click',function(e){
+ var t=e.target.closest('[data-act]');if(!t)return;
+ if(t.tagName==='A')e.preventDefault();
+ var fn=ACT[t.dataset.act];if(fn)fn(t);
+});
+document.addEventListener('change',function(e){
+ var t=e.target;
+ if(t.dataset&&t.dataset.f){ST[VIEW][t.dataset.f]=t.value;if(TBL[VIEW])TBL[VIEW]();return}
+ if(t.dataset&&t.dataset.chg&&CHG[t.dataset.chg])CHG[t.dataset.chg](t);
+});
+document.addEventListener('input',function(e){
+ var t=e.target;
+ if(t.dataset&&t.dataset.f&&t.type==='search'){ST[VIEW][t.dataset.f]=t.value;if(TBL[VIEW])TBL[VIEW]()}
+});
+document.addEventListener('submit',function(e){
+ var f=e.target.closest('[data-form]');if(!f)return;
+ e.preventDefault();
+ var fn=FORMS[f.dataset.form];if(fn)fn(f);
+});
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&$('#modal-root').innerHTML)closeModal();
+});
+
+try{applyTheme(localStorage.getItem('nyc_theme')||'auto')}catch(e){}
+load();
+var savedId=null;try{savedId=localStorage.getItem(SKEY)}catch(e){}
+var savedUser=savedId?DB.users.find(function(u){return u.id===savedId&&u.active}):null;
+if(savedUser){ME=savedUser;renderApp()}else{renderLogin('login')}
+})();
+</script>
+
+</body>
+</html>
